@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | LandSpace</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Dashboard specific utility styles to complement your style.css */
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 100%);
+            padding: 32px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            border: 1px solid #bae6fd;
+        }
+
+        .welcome-banner h2 {
+            color: #0f172a;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-banner p {
+            color: #475569;
+        }
+
+        /* Search Section Box */
+        .search-box-container {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 500px;
+        }
+
+        .search-box-container label {
+            font-weight: 600;
+            color: #334155;
+            font-size: 15px;
+        }
+
+        .select-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .dashboard-select {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 16px;
+            outline: none;
+            background-color: #fff;
+            cursor: pointer;
+        }
+
+        .btn-search-dash {
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-search-dash:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Listings Grid Layout */
+        .listings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        .apartment-card {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .apartment-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-img-holder {
+            position: relative;
+            height: 220px;
+            background-color: #f1f5f9;
+        }
+
+        .card-img-holder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-tag {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2563eb;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            color: #0f172a;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .card-text {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        /* Landlord mini-profile row on each card */
+        .landlord-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .landlord-pic {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .landlord-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .landlord-pic i {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .landlord-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .landlord-meta .name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .landlord-meta .verified-tag {
+            color: #16a34a;
+            font-size: 12px;
+        }
+
+        .landlord-meta .rating-row {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .landlord-meta .rating-row i {
+            color: #f59e0b;
+        }
+
+        .card-footer {
+            border-top: 1px solid #f1f5f9;
+            padding-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price-tag .amount {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .price-tag .label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .btn-reveal {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-reveal:hover {
+            background-color: #1d4ed8;
+        }
+
+        .unlocked-box {
+            background-color: #f0fdf4;
+            border: 1px dashed #22c55e;
+            color: #166534;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-leave-review {
+            margin-top: 8px;
+            background: none;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Paystack Popup Modal overlay */
+        .payment-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .payment-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-body {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .modal-body h3 {
+            margin-bottom: 12px;
+            color: #0f172a;
+        }
+
+        .modal-body p {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 24px;
+        }
+
+        .modal-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-pay {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-close {
+            background: none;
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Review modal */
+        .review-modal-body {
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: left;
+        }
+
+        .star-picker {
+            display: flex;
+            gap: 6px;
+            margin: 12px 0;
+            font-size: 26px;
+        }
+
+        .star-picker i {
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .star-picker i.selected {
+            color: #f59e0b;
+        }
+
+        .review-modal-body textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation bar mirroring index.html layout -->
+    <header style="border-bottom: 1px solid #e2e8f0; padding: 16px 24px;">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="color: #2563eb; font-size: 22px; font-weight: 800;">LandSpace</h1>
+            <a href="index.html" style="text-decoration: none; color: #475569; font-weight: 600; font-size: 14px;">Logout</a>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <!-- Welcome intro -->
+        <div class="welcome-banner">
+            <h2>Find Your Next Home</h2>
+            <p>Select your preferred location below to see dynamic verified student off-campus listings instantly.</p>
+        </div>
+
+        <!-- WALLET CARD -->
+        <div class="search-box-container" id="walletCard" style="max-width: 500px;">
+            <label>Your Unlock Credits</label>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="font-size:28px; font-weight:800; color:#0f172a;" id="walletCreditsAmount">0</div>
+                    <div style="font-size:12px; color:#64748b;" id="walletExpiryText">No active credits</div>
+                </div>
+                <i class="fa-solid fa-wallet" style="font-size:32px; color:#2563eb;"></i>
+            </div>
+        </div>
+
+        <!-- Location Filter Interface -->
+        <div class="search-box-container">
+            <label for="locationInput">What location are you looking for?</label>
+            <div class="select-group">
+                <select id="locationInput" class="dashboard-select">
+                    <option value="Sabo">Sabo</option>
+                    <option value="Yaba">Yaba</option>
+                    <option value="Bariga">Bariga</option>
+                </select>
+                <button onclick="filterResults()" class="btn-search-dash">
+                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                </button>
+            </div>
+        </div>
+
+        <!-- Apartments Display Output -->
+        <div class="listings-grid" id="dashboardGrid">
+            <!-- JavaScript dynamically renders the matching options here -->
+        </div>
+    </main>
+
+    <!-- Paystack verification window element -->
+    <div class="payment-modal" id="payModal">
+        <div class="modal-body">
+            <div style="font-size: 40px; color: #2563eb; margin-bottom: 12px;"><i class="fa-solid fa-lock"></i></div>
+            <h3>Unlock Contact Info</h3>
+            <p>Pay a small fee of <strong>₦1,500</strong> via Paystack to unlock the direct, full phone number of this landlord.</p>
+            <div class="modal-btns">
+                <button id="checkoutBtn" class="btn-pay">Pay ₦1,500</button>
+                <button onclick="closePayModal()" class="btn-close">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review submission modal -->
+    <div class="payment-modal" id="reviewModal">
+        <div class="review-modal-body">
+            <h3 style="margin-bottom: 6px; color:#0f172a;">Leave a Review</h3>
+            <p style="font-size: 13px; color:#64748b; margin-bottom: 10px;">How was your experience with this landlord?</p>
+
+            <div class="star-picker" id="starPicker">
+                <i class="fa-solid fa-star" data-star="1"></i>
+                <i class="fa-solid fa-star" data-star="2"></i>
+                <i class="fa-solid fa-star" data-star="3"></i>
+                <i class="fa-solid fa-star" data-star="4"></i>
+                <i class="fa-solid fa-star" data-star="5"></i>
+            </div>
+
+            <textarea id="reviewComment" placeholder="Share a few words about your experience..."></textarea>
+
+            <div class="modal-btns">
+                <button id="submitReviewBtn" class="btn-pay">Submit Review</button>
+                <button onclick="closeReviewModal()" class="btn-close">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inline script link to fetch popup SDK from paystack -->
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

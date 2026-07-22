@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LandSpace | Find Your Next Home</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Search bar contrast */
+        .search-bar {
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Quick filter chips */
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .filter-chip {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-chip:hover {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        /* Listing card price + specs + verified badge */
+        .listing-price {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .listing-specs {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .verified-tag {
+            background-color: #dcfce7;
+            color: #166534;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        /* How It Works section styles */
+        .how-it-works {
+            padding: 80px 24px;
+            background-color: #ffffff;
+            text-align: center;
+        }
+
+        .how-it-works h2 {
+            font-size: 32px;
+            color: #0f172a;
+            margin-bottom: 40px;
+        }
+
+        .how-it-works h2 span {
+            color: #2563eb;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .step {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 32px 24px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .step:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+
+        .step-icon {
+            width: 60px;
+            height: 60px;
+            background-color: #dbeafe;
+            color: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 20px auto;
+        }
+
+        .step h3 {
+            font-size: 20px;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        .step p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Founder section */
+        .founder-section {
+            padding: 80px 24px;
+            background-color: #f8fafc;
+        }
+
+        .founder-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        .founder-photo-wrap {
+            flex-shrink: 0;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 5px solid #ffffff;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+            background-color: #e2e8f0;
+        }
+
+        .founder-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .founder-text {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .founder-text .founder-label {
+            color: #2563eb;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .founder-text h2 {
+            font-size: 30px;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .founder-text .founder-title {
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .founder-text p {
+            color: #475569;
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Land<span>Space</span></a>
+            <nav class="nav-links">
+                <a href="#testimonials">Testimonials</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#founder">About</a>
+                <a href="login.html" class="login-link">Login</a>
+            </nav>
+            <a href="signup.html" class="btn-primary nav-cta">Create Account</a>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Find Your Next Home<br><span>Without the Stress</span></h1>
+            <p>Search apartments in Sabo, Yaba, and Bariga — view real photos, and connect directly with landlords. No agents, no <em>wahala</em>.</p>
+
+            <form class="search-bar" id="searchForm">
+                <select id="areaSelect" required>
+                    <option value="" disabled selected>Select Area</option>
+                    <option value="sabo">Sabo</option>
+                    <option value="yaba">Yaba</option>
+                    <option value="bariga">Bariga</option>
+                </select>
+                <button type="submit" class="btn-search">
+                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                </button>
+            </form>
+
+            <div class="filter-chips">
+                <button type="button" class="filter-chip">Self-Contain</button>
+                <button type="button" class="filter-chip">Mini Flat</button>
+                <button type="button" class="filter-chip">2 Bedroom</button>
+                <button type="button" class="filter-chip">Under ₦300k</button>
+                <button type="button" class="filter-chip">Verified Only</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED LISTINGS -->
+    <section class="featured">
+        <h2>Featured Homes <span>Near You</span></h2>
+        <div class="listings-grid" id="listingsGrid">
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=500" alt="Apartment in Yaba">
+                </div>
+                <div class="listing-info">
+                    <h3>2 Bedroom Flat, Yaba</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Yaba, Lagos</p>
+                    <span class="listing-price">₦350,000 / yr</span>
+                    <p class="listing-specs">2 Bed · 1 Bath</p>
+                    <span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=500" alt="Apartment in Sabo">
+                </div>
+                <div class="listing-info">
+                    <h3>Self-Contain, Sabo</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Sabo, Lagos</p>
+                    <span class="listing-price">₦180,000 / yr</span>
+                    <p class="listing-specs">Self-Contain · 1 Bath</p>
+                    <span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=500" alt="Apartment in Bariga">
+                </div>
+                <div class="listing-info">
+                    <h3>Mini Flat, Bariga</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Bariga, Lagos</p>
+                    <span class="listing-price">₦220,000 / yr</span>
+                    <p class="listing-specs">1 Bed · 1 Bath</p>
+                    <span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=500" alt="Apartment in Sabo">
+                </div>
+                <div class="listing-info">
+                    <h3>Shared Apartment, Sabo</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Sabo, Lagos</p>
+                    <span class="listing-price">₦150,000 / yr</span>
+                    <p class="listing-specs">Shared · 1 Bath</p>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?w=500" alt="Apartment in Yaba">
+                </div>
+                <div class="listing-info">
+                    <h3>Mini Flat, Alagomeji</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Yaba, Lagos</p>
+                    <span class="listing-price">₦280,000 / yr</span>
+                    <p class="listing-specs">1 Bed · 1 Bath</p>
+                    <span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?w=500" alt="Apartment in Bariga">
+                </div>
+                <div class="listing-info">
+                    <h3>Self-Contain, Bariga Express</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Bariga, Lagos</p>
+                    <span class="listing-price">₦160,000 / yr</span>
+                    <p class="listing-specs">Self-Contain · 1 Bath</p>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=500" alt="Apartment in Sabo">
+                </div>
+                <div class="listing-info">
+                    <h3>Room & Parlour, Sabo</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Sabo, Lagos</p>
+                    <span class="listing-price">₦200,000 / yr</span>
+                    <p class="listing-specs">1 Bed · 1 Bath</p>
+                    <span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1502672023488-70e25813eb80?w=500" alt="Apartment in Yaba">
+                </div>
+                <div class="listing-info">
+                    <h3>2 Bedroom Flat, Yaba Tech Hub</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Yaba, Lagos</p>
+                    <span class="listing-price">₦400,000 / yr</span>
+                    <p class="listing-specs">2 Bed · 2 Bath</p>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1571939228382-b2f2b585ce15?w=500" alt="Apartment in Bariga">
+                </div>
+                <div class="listing-info">
+                    <h3>Self-Contain, Bariga</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Bariga, Lagos</p>
+                    <span class="listing-price">₦170,000 / yr</span>
+                    <p class="listing-specs">Self-Contain · 1 Bath</p>
+                    <span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=500" alt="Apartment in Sabo">
+                </div>
+                <div class="listing-info">
+                    <h3>Mini Flat, Sabo Central</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Sabo, Lagos</p>
+                    <span class="listing-price">₦240,000 / yr</span>
+                    <p class="listing-specs">1 Bed · 1 Bath</p>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=500&sat=-50" alt="Apartment in Yaba">
+                </div>
+                <div class="listing-info">
+                    <h3>Self-Contain, Yaba</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Yaba, Lagos</p>
+                    <span class="listing-price">₦190,000 / yr</span>
+                    <p class="listing-specs">Self-Contain · 1 Bath</p>
+                    <span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1560185007-c5ca9d2c014d?w=500" alt="Apartment in Bariga">
+                </div>
+                <div class="listing-info">
+                    <h3>2 Bedroom Flat, Bariga</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Bariga, Lagos</p>
+                    <span class="listing-price">₦370,000 / yr</span>
+                    <p class="listing-specs">2 Bed · 2 Bath</p>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1560448075-bb485b067938?w=500" alt="Apartment in Sabo">
+                </div>
+                <div class="listing-info">
+                    <h3>Room & Parlour, Sabo Close</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Sabo, Lagos</p>
+                    <span class="listing-price">₦210,000 / yr</span>
+                    <p class="listing-specs">1 Bed · 1 Bath</p>
+                    <span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=500&sat=20" alt="Apartment in Bariga">
+                </div>
+                <div class="listing-info">
+                    <h3>Self-Contain, Bariga Close</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Bariga, Lagos</p>
+                    <span class="listing-price">₦165,000 / yr</span>
+                    <p class="listing-specs">Self-Contain · 1 Bath</p>
+                </div>
+            </div>
+            <div class="listing-card">
+                <div class="listing-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=500&sat=-20" alt="Apartment in Yaba">
+                </div>
+                <div class="listing-info">
+                    <h3>Room & Parlour, Yaba</h3>
+                    <p class="location"><i class="fa-solid fa-location-dot"></i> Yaba, Lagos</p>
+                    <span class="listing-price">₦230,000 / yr</span>
+                    <p class="listing-specs">1 Bed · 1 Bath</p>
+                    <span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="how-it-works">
+        <h2>How It <span>Works</span></h2>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                <h3>1. Select Area</h3>
+                <p>Choose your area — Sabo, Yaba, or Bariga — and browse verified listings for free.</p>
+            </div>
+            <div class="step">
+                <div class="step-icon"><i class="fa-solid fa-house-chimney"></i></div>
+                <h3>2. Pick a Flat</h3>
+                <p>Compare photos, prices, and specs to find the place that fits you best.</p>
+            </div>
+            <div class="step">
+                <div class="step-icon"><i class="fa-solid fa-comments"></i></div>
+                <h3>3. Connect Direct</h3>
+                <p>Pay a small ₦1,500 fee to unlock the landlord's number and connect directly. No agents, no middlemen.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials" id="testimonials">
+        <h2>What Students <span>Are Saying</span></h2>
+        <div class="testimonial-grid">
+            <div class="testimonial-card">
+                <p>"I found a self-contain in Sabo in one afternoon. No agent wahala, no fake fees."</p>
+                <h4>— Tomiwa, UNILAG Student</h4>
+            </div>
+            <div class="testimonial-card">
+                <p>"Way cheaper than going through an agent. Paid ₦1,500 and got the landlord's number directly."</p>
+                <h4>— Chidinma, UNILAG Student</h4>
+            </div>
+        </div>
+    </section>
+
+    <!-- MEET THE FOUNDER -->
+    <section class="founder-section" id="founder">
+        <div class="founder-container">
+            <div class="founder-photo-wrap">
+                <img src="https://res.cloudinary.com/n1p8w6ol/image/upload/v1784710866/pppppp_aizdbn.jpg" alt="David Okonkwo, Founder of LandSpace" id="founderPhoto">
+            </div>
+            <div class="founder-text">
+                <div class="founder-label">Meet the Founder</div>
+                <h2>David Okonkwo</h2>
+                <p class="founder-title">Founder & Builder, LandSpace</p>
+
+                <p>David Okonkwo is a 20 year old entrepreneur and self taught technologist based in Nigeria, with a deep rooted belief that technology should solve real, everyday problems, not just impressive ones. Before founding LandSpace, David spent years building across multiple fields: hands on laptop hardware repair and engineering, active trading in the Nigerian stock market and forex markets, and hands on product development, all while sharpening an instinct for spotting inefficiencies that others simply accept as "the way things are."</p>
+
+                <p>The idea for LandSpace was born from a problem David saw repeated again and again: students searching for off campus housing were left navigating unverified agents, wasted trips to properties that didn't match what they were promised, and a general lack of transparency around pricing and landlord legitimacy. It was a broken system that quietly cost students time, money, and trust, and David set out to fix it directly.</p>
+
+                <p>LandSpace is his answer: a platform that connects students directly with real, verified landlords, no agents, no middlemen, no unnecessary wahala. Every feature, from identity verification to transparent contact unlocking, was built with one goal in mind, making the housing search process something students can actually trust.</p>
+
+                <p>David is currently building LandSpace from the ground up while preparing to begin university, driven by a long term vision of building platforms that create real, lasting value for the people who use them.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>&copy; 2026 LandSpace. Built for students, by students.</p>
+        <p style="margin-top:8px; font-size:13px;">
+            <a href="terms.html" style="color:inherit;">Terms of Service</a> · <a href="privacy.html" style="color:inherit;">Privacy Policy</a>
+        </p>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

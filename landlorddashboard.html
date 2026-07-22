@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landlord Dashboard | LandSpace</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 100%);
+            padding: 32px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            border: 1px solid #bae6fd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .welcome-banner h2 {
+            color: #0f172a;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-banner p {
+            color: #475569;
+        }
+
+        .btn-post-new {
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-post-new:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Profile card */
+        .profile-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 32px;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .profile-pic-wrap {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 3px solid #e2e8f0;
+        }
+
+        .profile-pic-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-pic-wrap i {
+            font-size: 36px;
+            color: #94a3b8;
+        }
+
+        .profile-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .profile-name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .profile-name-row h3 {
+            font-size: 20px;
+            color: #0f172a;
+        }
+
+        .verified-badge {
+            background-color: #dcfce7;
+            color: #166534;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .unverified-badge {
+            background-color: #f1f5f9;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .profile-bio {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .btn-edit-profile {
+            background: none;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-edit-profile:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Edit profile modal */
+        .profile-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .profile-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .profile-modal-body {
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 16px;
+            max-width: 420px;
+            width: 90%;
+        }
+
+        .profile-modal-body h3 {
+            margin-bottom: 16px;
+            color: #0f172a;
+        }
+
+        .profile-modal-body label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            color: #334155;
+            margin-bottom: 6px;
+            margin-top: 14px;
+        }
+
+        .profile-modal-body textarea,
+        .profile-modal-body input[type="file"] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .profile-modal-body textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .profile-modal-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-save-profile {
+            flex: 1;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-cancel-profile {
+            flex: 1;
+            background: none;
+            border: 1px solid #cbd5e1;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .profile-status {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 20px;
+        }
+
+        .listings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .apartment-card {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .card-img-holder {
+            height: 200px;
+            background-color: #f1f5f9;
+        }
+
+        .card-img-holder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 18px;
+        }
+
+        .card-tag {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2563eb;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-size: 17px;
+            color: #0f172a;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .card-text {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .card-footer {
+            border-top: 1px solid #f1f5f9;
+            padding-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price-tag .amount {
+            font-size: 17px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .price-tag .label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .btn-delete {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            background-color: #fee2e2;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 40px;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <header style="border-bottom: 1px solid #e2e8f0; padding: 16px 24px;">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="color: #2563eb; font-size: 22px; font-weight: 800;">LandSpace</h1>
+            <a href="#" id="logoutBtn" style="text-decoration: none; color: #475569; font-weight: 600; font-size: 14px;">Logout</a>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <div class="welcome-banner">
+            <div>
+                <h2>Welcome back<span id="landlordNameDisplay"></span></h2>
+                <p>Manage your listings and see what students are viewing.</p>
+            </div>
+            <a href="post-listing.html" class="btn-post-new">
+                <i class="fa-solid fa-plus"></i> Post New Listing
+            </a>
+        </div>
+
+        <!-- PROFILE CARD -->
+        <div class="profile-card">
+            <div class="profile-pic-wrap" id="profilePicWrap">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <div class="profile-name-row">
+                    <h3 id="profileNameText">Your Profile</h3>
+                    <span id="verifiedBadgeArea"></span>
+                </div>
+                <p class="profile-bio" id="profileBioText">No bio added yet. Tell students a bit about yourself to build trust.</p>
+                <button class="btn-edit-profile" id="editProfileBtn">Edit Profile</button>
+            </div>
+        </div>
+
+        <!-- VERIFICATION CARD -->
+        <div class="profile-card" id="verificationCard">
+            <div class="profile-pic-wrap" style="border-radius: 12px;">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div class="profile-info">
+                <div class="profile-name-row">
+                    <h3>Identity Verification</h3>
+                    <span id="verificationStatusBadge"></span>
+                </div>
+                <p class="profile-bio">Enter your NIN number below. The name shown is locked to your account name and cannot be changed — it must exactly match the name on your NIN record.</p>
+
+                <label style="display:block; font-weight:600; font-size:13px; color:#334155; margin-bottom:6px; margin-top:10px;">Full Name (locked, from your account)</label>
+                <input type="text" id="verificationNameLocked" disabled style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; background-color:#f1f5f9; color:#64748b; margin-bottom:12px;">
+
+                <label style="display:block; font-weight:600; font-size:13px; color:#334155; margin-bottom:6px;">NIN Number</label>
+                <input type="text" id="verificationNinInput" placeholder="Enter your 11-digit NIN" maxlength="11" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; font-size:14px; margin-bottom:12px;">
+
+                <label style="display:block; font-weight:600; font-size:13px; color:#334155; margin-bottom:6px;">Photo of NIN Slip / ID (optional but recommended)</label>
+                <input type="file" id="verificationDocInput" accept="image/*" style="margin-bottom: 10px;">
+
+                <div class="profile-status" id="verificationStatus"></div>
+                <button class="btn-edit-profile" id="submitVerificationBtn">Submit for Review</button>
+            </div>
+        </div>
+
+        <div class="section-title">Your Listings</div>
+        <div class="listings-grid" id="landlordListingsGrid">
+            <!-- JavaScript renders this landlord's listings here -->
+        </div>
+    </main>
+
+    <!-- EDIT PROFILE MODAL -->
+    <div class="profile-modal" id="profileModal">
+        <div class="profile-modal-body">
+            <h3>Edit Profile</h3>
+
+            <label for="profilePicInput">Profile Picture</label>
+            <input type="file" id="profilePicInput" accept="image/*">
+
+            <label for="profileBioInput">Bio</label>
+            <textarea id="profileBioInput" placeholder="Tell students a bit about yourself..."></textarea>
+
+            <div class="profile-status" id="profileStatus"></div>
+
+            <div class="profile-modal-btns">
+                <button class="btn-save-profile" id="saveProfileBtn">Save</button>
+                <button class="btn-cancel-profile" id="cancelProfileBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs (must load before firebase-config.js) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/landlorddashboard.js"></script>
+</body>
+</html> 

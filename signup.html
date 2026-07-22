@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | LandSpace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Land<span>Space</span></a>
+        </div>
+    </header>
+
+    <section class="auth-page">
+        <div class="auth-card">
+            <a href="index.html" class="back-home"><i class="fa-solid fa-arrow-left"></i> Back to home</a>
+
+            <!-- ROLE TOGGLE -->
+            <div class="role-toggle">
+                <button type="button" id="tabStudent" class="active">
+                    <i class="fa-solid fa-graduation-cap"></i> Student
+                </button>
+                <button type="button" id="tabLandlord">
+                    <i class="fa-solid fa-house-user"></i> Landlord
+                </button>
+            </div>
+
+            <!-- ===================== STUDENT SIGNUP ===================== -->
+            <div class="role-fields active" id="studentFields">
+                <h1>Create Your Account</h1>
+                <p class="auth-subtitle">Browse listings for free and connect directly with landlords.</p>
+
+                <div class="form-error" id="studentError"></div>
+
+                <form id="studentSignupForm">
+                    <div class="form-group">
+                        <label for="studentFullName">Full Name</label>
+                        <input type="text" id="studentFullName" placeholder="e.g. Tomiwa Adeyemi" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentEmail">Email Address</label>
+                        <input type="email" id="studentEmail" placeholder="you@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentPhone">Phone Number</label>
+                        <input type="tel" id="studentPhone" placeholder="080X XXX XXXX" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentPassword">Password</label>
+                        <input type="password" id="studentPassword" placeholder="At least 6 characters" minlength="6" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentConfirmPassword">Confirm Password</label>
+                        <input type="password" id="studentConfirmPassword" placeholder="Re-enter your password" minlength="6" required>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Create Student Account</button>
+                </form>
+            </div>
+
+            <!-- ===================== LANDLORD SIGNUP ===================== -->
+            <div class="role-fields" id="landlordFields">
+
+                <!-- Step 1: details -->
+                <div class="step active" id="landlordStep1">
+                    <h1>Create Your Account</h1>
+                    <p class="auth-subtitle">List your apartments and connect with verified students.</p>
+
+                    <div class="form-error" id="landlordError1"></div>
+
+                    <form id="landlordSignupForm">
+                        <div class="form-group">
+                            <label for="landlordFullName">Full Name</label>
+                            <input type="text" id="landlordFullName" placeholder="e.g. Mr. Adewale Johnson" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="landlordEmail">Email Address</label>
+                            <input type="email" id="landlordEmail" placeholder="you@example.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="landlordPhone">Phone Number</label>
+                            <input type="tel" id="landlordPhone" placeholder="080X XXX XXXX" required>
+                            <p class="form-hint">We'll send a verification code to this number.</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="landlordPassword">Password</label>
+                            <input type="password" id="landlordPassword" placeholder="At least 6 characters" minlength="6" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="landlordConfirmPassword">Confirm Password</label>
+                            <input type="password" id="landlordConfirmPassword" placeholder="Re-enter your password" minlength="6" required>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Continue</button>
+                    </form>
+                </div>
+
+                <!-- Step 2: OTP -->
+                <div class="step" id="landlordStep2">
+                    <h1>Verify Your Phone</h1>
+                    <p class="auth-subtitle">Enter the 4-digit code sent to <strong id="phoneDisplay"></strong></p>
+
+                    <div class="form-error" id="landlordError2"></div>
+                    <div class="form-success" id="landlordSuccess2"></div>
+
+                    <form id="otpForm">
+                        <div class="otp-inputs">
+                            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-index="0">
+                            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-index="1">
+                            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-index="2">
+                            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-index="3">
+                        </div>
+
+                        <p class="resend-otp">Didn't get a code? <a id="resendLink">Resend</a></p>
+
+                        <button type="submit" class="btn-submit">Verify & Create Account</button>
+                    </form>
+                </div>
+            </div>
+
+            <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+            <p style="text-align:center; font-size:12px; color:#94a3b8; margin-top:16px;">
+                By signing up, you agree to our <a href="terms.html" style="color:#2563eb;">Terms</a> and <a href="privacy.html" style="color:#2563eb;">Privacy Policy</a>.
+            </p>
+        </div>
+    </section>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/signup.js"></script>
+</body>
+</html>
