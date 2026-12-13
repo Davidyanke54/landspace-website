@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Homes | LandSpace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .browse-wrap { max-width: 1200px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+        .browse-head h1 { font-size: 2rem; margin-bottom: .25rem; }
+        .browse-head p { color: var(--text-secondary); margin-bottom: 1.5rem; }
+
+        .filter-bar {
+            background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 1rem; margin-bottom: 1.5rem;
+            display: grid; gap: .75rem;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            align-items: end;
+        }
+        .filter-bar .f-search { grid-column: 1 / -1; position: relative; }
+        .filter-bar .f-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+        .filter-bar .f-search input { padding-left: 2.4rem; }
+        .f-field label { display: block; font-size: .78rem; font-weight: 600; color: var(--text-secondary); margin-bottom: .3rem; }
+        .filter-bar input, .filter-bar select {
+            width: 100%; padding: .7rem .85rem; border: 1px solid var(--border); border-radius: 8px;
+            font-family: 'Inter', sans-serif; font-size: .95rem; background: var(--bg); color: var(--text);
+        }
+        .filter-bar input:focus, .filter-bar select:focus { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--white); }
+        .btn-clear { background: none; border: 1px solid var(--border); border-radius: 8px; padding: .7rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; font-family: inherit; }
+        .btn-clear:hover { border-color: var(--accent); color: var(--accent); }
+
+        .result-count { font-weight: 600; color: var(--text); margin-bottom: 1rem; }
+
+        .browse-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.5rem; }
+        .home-card { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+        .home-media { position: relative; aspect-ratio: 4 / 3; background: #e2e8f0; }
+        .home-media img, .home-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .home-area { position: absolute; top: .75rem; left: .75rem; background: var(--primary); color: var(--white); font-size: .75rem; font-weight: 600; padding: .3rem .7rem; border-radius: 6px; }
+        .home-body { padding: 1rem 1.2rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+        .home-price { font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+        .home-price small { font-family: 'Inter', sans-serif; font-size: .78rem; font-weight: 500; color: var(--text-secondary); }
+        .home-title { font-weight: 600; font-size: 1rem; }
+        .home-desc { color: var(--text-secondary); font-size: .88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .home-lord { display: flex; align-items: center; gap: .55rem; padding-top: .7rem; margin-top: auto; border-top: 1px solid var(--border); font-size: .85rem; }
+        .lord-pic { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-light); overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); flex-shrink: 0; }
+        .lord-pic img { width: 100%; height: 100%; object-fit: cover; }
+        .lord-name { font-weight: 600; }
+        .lord-verified { color: var(--success); font-size: .78rem; margin-left: .3rem; }
+        .lord-rating { color: var(--text-secondary); font-size: .78rem; }
+        .lord-rating i { color: #f59e0b; }
+        .btn-unlock { display: block; text-align: center; background: var(--accent); color: var(--white); padding: .7rem; border-radius: 8px; font-weight: 600; font-size: .9rem; margin-top: .6rem; }
+        .btn-unlock:hover { background: var(--accent-dark); }
+
+        .state-box { grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--text-secondary); }
+        .state-box i { font-size: 2rem; color: #cbd5e1; margin-bottom: .75rem; display: block; }
+        .state-box.error { color: #dc2626; }
+        @media (max-width: 768px) { .nav-links { display: flex; gap: 1rem; } }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Land<span>Space</span></a>
+            <nav class="nav-links" id="navLinks">
+                <a href="login.html">Login</a>
+                <a href="signup.html" class="btn-primary">Create Account</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="browse-wrap">
+        <div class="browse-head">
+            <h1>Find a home near campus</h1>
+            <p>Filter by area and budget. Every listing shows its landlord's verification and reviews.</p>
+        </div>
+
+        <div class="filter-bar">
+            <div class="f-search f-field">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="fKeyword" placeholder="Search by title or description, e.g. self-contain" aria-label="Search listings">
+            </div>
+            <div class="f-field">
+                <label for="fArea">Area</label>
+                <select id="fArea">
+                    <option value="">All areas</option>
+                    <option value="Sabo">Sabo</option>
+                    <option value="Yaba">Yaba</option>
+                    <option value="Bariga">Bariga</option>
+                </select>
+            </div>
+            <div class="f-field">
+                <label for="fMin">Min price (₦/year)</label>
+                <input type="number" id="fMin" min="0" inputmode="numeric" placeholder="0">
+            </div>
+            <div class="f-field">
+                <label for="fMax">Max price (₦/year)</label>
+                <input type="number" id="fMax" min="0" inputmode="numeric" placeholder="Any">
+            </div>
+            <div class="f-field">
+                <label for="fSort">Sort by</label>
+                <select id="fSort">
+                    <option value="newest">Newest first</option>
+                    <option value="low">Price: low to high</option>
+                    <option value="high">Price: high to low</option>
+                </select>
+            </div>
+            <button type="button" class="btn-clear" id="clearBtn">Clear filters</button>
+        </div>
+
+        <div class="result-count" id="resultCount" aria-live="polite"></div>
+        <div class="browse-grid" id="browseGrid">
+            <div class="state-box"><i class="fa-solid fa-spinner fa-spin"></i>Loading homes...</div>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/browse.js"></script>
+</body>
+</html>
