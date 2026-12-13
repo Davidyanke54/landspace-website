@@ -4,6 +4,7 @@
 // Hides listings that are pending admin approval, rejected, deleted,
 // or that the agent asked to delete.
 // Phone + address stay locked (listingSecrets).
+// Can show only one agent's homes: browse.html?agent=AGENT_ID
 // ============================================
 
 const grid = document.getElementById("browseGrid");
@@ -54,9 +55,10 @@ firebase.auth().onAuthStateChanged((user) => {
     render();
 });
 
-// ---------- READ ?area= FROM THE URL ----------
+// ---------- READ ?area= AND ?agent= FROM THE URL ----------
 const params = new URLSearchParams(window.location.search);
 if (params.get("area")) fArea.value = params.get("area");
+let agentFilter = params.get("agent");   // set when coming from "Agents near you"
 
 // ---------- LOAD LISTINGS ----------
 db.ref("listings").once("value")
@@ -107,6 +109,7 @@ function getFiltered() {
 
     let list = allListings.filter((l) => {
         if (area && l.area !== area) return false;
+        if (agentFilter && l.landlordId !== agentFilter) return false;
         const price = Number(l.price) || 0;
         if (price < min || price > max) return false;
         if (kw) {
@@ -160,7 +163,8 @@ function render() {
     if (!loaded) return;
 
     const list = getFiltered();
-    resultCount.textContent = list.length === 1 ? "1 home found" : list.length + " homes found";
+    const countText = list.length === 1 ? "1 home found" : list.length + " homes found";
+    resultCount.textContent = agentFilter ? countText + " from this agent" : countText;
 
     if (list.length === 0) {
         grid.innerHTML = `<div class="state-box"><i class="fa-solid fa-house-circle-exclamation"></i>No homes match these filters. Try a wider price range or clear the filters.</div>`;
@@ -198,5 +202,6 @@ clearBtn.addEventListener("click", () => {
     fMin.value = "";
     fMax.value = "";
     fSort.value = "newest";
+    agentFilter = null;   // also stop filtering by a single agent
     render();
 });
