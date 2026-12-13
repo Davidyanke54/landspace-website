@@ -1,7 +1,7 @@
 // Handles the homepage search form.
 // When a student picks an area and hits Search, we send them to the
 // browse page with the chosen area attached as a URL parameter.
-// The browse page will read this parameter and filter listings accordingly.
+// The browse page reads this parameter and filters listings accordingly.
 //
 // NOTE: This script is shared across multiple pages (e.g. index.html and
 // studentdashboard.html). Not every page has a #searchForm element, so we
@@ -21,7 +21,7 @@ if (searchForm) {
             return;
         }
 
-        // Redirect to the browse page with the area as a query parameter
-        window.location.href = `student/browse.html?area=${area}`;
+        // Go to the browse page with the area as a query parameter
+        window.location.href = `browse.html?area=${encodeURIComponent(area)}`;
     });
 }
