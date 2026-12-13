@@ -1,9 +1,9 @@
 // ============================================
-// BROWSE PAGE — search + filter all listings (Zillow/Airbnb style).
-// Loads every listing once, then filters/sorts in the browser,
-// so no extra Firebase indexes are needed.
-// Phone number + address stay locked (listingSecrets) — unlocking
-// still happens on the student dashboard.
+// BROWSE PAGE — search + filter all LIVE listings (Zillow/Airbnb style).
+// Loads every listing once, then filters/sorts in the browser.
+// Hides listings that are pending admin approval, rejected, deleted,
+// or that the agent asked to delete.
+// Phone + address stay locked (listingSecrets).
 // ============================================
 
 const grid = document.getElementById("browseGrid");
@@ -16,10 +16,12 @@ const fSort = document.getElementById("fSort");
 const clearBtn = document.getElementById("clearBtn");
 const navLinks = document.getElementById("navLinks");
 
+const HIDDEN_STATUSES = ["pending", "rejected", "declined", "deleted", "removed", "expired"];
+
 let allListings = [];
-const landlordCache = {};   // landlordId -> { name, pic, verified, avg, count }
+const agentCache = {};   // agentId -> { name, pic, verified, avg, count }
 let isLoggedIn = false;
-let loaded = false;   // true once listings have come back from Firebase
+let loaded = false;
 
 // ---------- SAFETY: never put raw text into innerHTML ----------
 function esc(text) {
@@ -28,16 +30,31 @@ function esc(text) {
     return d.innerHTML;
 }
 
-// ---------- NAV: show dashboard link if logged in ----------
+function isPublic(l) {
+    if (l.deleteRequested === true) return false;
+    const status = String(l.status || "").toLowerCase();
+    return !HIDDEN_STATUSES.includes(status);
+}
+
+function coverOf(l) {
+    return l.photoUrl || l.imageUrl || (Array.isArray(l.photos) && l.photos[0]) || l.videoThumb || "";
+}
+
+function photoCount(l) {
+    if (Array.isArray(l.photos)) return l.photos.length;
+    return coverOf(l) ? 1 : 0;
+}
+
+// ---------- NAV ----------
 firebase.auth().onAuthStateChanged((user) => {
     isLoggedIn = !!user;
     if (user) {
         navLinks.innerHTML = `<a href="studentdashboard.html" class="btn-primary">My Dashboard</a>`;
     }
-    render(); // refresh the unlock button links
+    render();
 });
 
-// ---------- READ ?area= FROM THE URL (from the homepage search) ----------
+// ---------- READ ?area= FROM THE URL ----------
 const params = new URLSearchParams(window.location.search);
 if (params.get("area")) fArea.value = params.get("area");
 
@@ -45,11 +62,12 @@ if (params.get("area")) fArea.value = params.get("area");
 db.ref("listings").once("value")
     .then((snapshot) => {
         snapshot.forEach((child) => {
-            allListings.push({ id: child.key, ...child.val() });
+            const l = { id: child.key, ...child.val() };
+            if (isPublic(l)) allListings.push(l);
         });
         loaded = true;
         render();
-        loadLandlords();
+        loadAgents();
     })
     .catch((error) => {
         console.error("Error loading listings:", error);
@@ -57,8 +75,8 @@ db.ref("listings").once("value")
         resultCount.textContent = "";
     });
 
-// ---------- LOAD EACH LANDLORD ONCE (name, photo, verified, rating) ----------
-function loadLandlords() {
+// ---------- LOAD EACH AGENT ONCE ----------
+function loadAgents() {
     const ids = [...new Set(allListings.map((l) => l.landlordId).filter(Boolean))];
     ids.forEach((id) => {
         const profileP = db.ref("users/" + id).once("value").catch(() => null);
@@ -68,8 +86,8 @@ function loadLandlords() {
             if (!p) return;
             let total = 0, count = 0;
             if (rSnap) rSnap.forEach((c) => { total += (c.val().rating || 0); count++; });
-            landlordCache[id] = {
-                name: p.fullName || "Landlord",
+            agentCache[id] = {
+                name: p.fullName || "Agent",
                 pic: p.profilePicUrl || "",
                 verified: p.verified === true,
                 avg: count ? (total / count).toFixed(1) : null,
@@ -107,17 +125,29 @@ function getFiltered() {
 }
 
 // ---------- RENDER ----------
-function mediaHtml(url, title) {
-    if (!url) return "";
-    if (url.includes("/video/upload/")) {
-        return `<video src="${esc(url)}" muted playsinline preload="metadata" controls></video>`;
+const BADGE_STYLE = "background:rgba(15,23,42,.78);color:#fff;font-size:.72rem;font-weight:600;padding:.2rem .55rem;border-radius:6px;";
+
+function mediaHtml(l) {
+    const cover = coverOf(l);
+    if (!cover) return "";
+    if (cover.includes("/video/upload/")) {
+        return `<video src="${esc(cover)}" muted playsinline preload="metadata" controls></video>`;
     }
-    return `<img src="${esc(url)}" alt="${esc(title)}" loading="lazy">`;
+    return `<a href="listing.html?id=${l.id}" aria-label="View ${esc(l.title)}"><img src="${esc(cover)}" alt="${esc(l.title)}" loading="lazy"></a>`;
 }
 
-function landlordHtml(id) {
-    const info = landlordCache[id];
-    if (!info) return `<div class="lord-pic"><i class="fa-solid fa-user"></i></div><div class="lord-name">Landlord</div>`;
+function badgesHtml(l) {
+    const count = photoCount(l);
+    let html = "";
+    if (count > 1) html += `<span style="${BADGE_STYLE}"><i class="fa-solid fa-images"></i> ${count}</span>`;
+    if (l.videoUrl) html += `<span style="${BADGE_STYLE}"><i class="fa-solid fa-video"></i> Video</span>`;
+    if (!html) return "";
+    return `<div style="position:absolute;right:.6rem;bottom:.6rem;display:flex;gap:.4rem;">${html}</div>`;
+}
+
+function agentHtml(id) {
+    const info = agentCache[id];
+    if (!info) return `<div class="lord-pic"><i class="fa-solid fa-user"></i></div><div class="lord-name">Agent</div>`;
     const pic = info.pic ? `<img src="${esc(info.pic)}" alt="">` : `<i class="fa-solid fa-user"></i>`;
     const verified = info.verified ? `<span class="lord-verified"><i class="fa-solid fa-circle-check"></i> Verified</span>` : "";
     const rating = info.avg
@@ -127,10 +157,9 @@ function landlordHtml(id) {
 }
 
 function render() {
+    if (!loaded) return;
+
     const list = getFiltered();
-
-    if (!loaded) return; // still loading — keep the spinner
-
     resultCount.textContent = list.length === 1 ? "1 home found" : list.length + " homes found";
 
     if (list.length === 0) {
@@ -144,14 +173,15 @@ function render() {
     grid.innerHTML = list.map((l) => `
         <article class="home-card">
             <div class="home-media">
-                ${mediaHtml(l.imageUrl, l.title)}
+                ${mediaHtml(l)}
                 <span class="home-area">${esc(l.area)}</span>
+                ${badgesHtml(l)}
             </div>
             <div class="home-body">
                 <div class="home-price">₦${Number(l.price).toLocaleString()} <small>per year</small></div>
-                <div class="home-title">${esc(l.title)}</div>
+                <a class="home-title" style="display:block;" href="listing.html?id=${l.id}">${esc(l.title)}</a>
                 <p class="home-desc">${esc(l.description)}</p>
-                <div class="home-lord">${landlordHtml(l.landlordId)}</div>
+                <div class="home-lord">${agentHtml(l.landlordId)}</div>
                 <a class="btn-unlock" href="${unlockHref}">${unlockText}</a>
             </div>
         </article>
