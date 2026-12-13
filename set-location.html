@@ -8,13 +8,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
     <link rel="stylesheet" href="css/style.css">
     <style>
         .loc-wrap { max-width: 700px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
         .loc-wrap h1 { font-size: 1.8rem; margin-bottom: .3rem; }
         .loc-wrap .sub { color: var(--text-secondary); margin-bottom: 1rem; }
-        #map { height: 360px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1rem; }
+        #map { height: 360px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1rem; background: #e2e8f0; }
         .btn-row { display: flex; gap: .7rem; flex-wrap: wrap; }
         .btn-row button { flex: 1; min-width: 150px; padding: .85rem; border-radius: 8px; font-weight: 600; font-size: .95rem; cursor: pointer; font-family: inherit; border: 1px solid var(--border); background: var(--white); color: var(--text); }
         .btn-row button.primary { background: var(--accent); color: var(--white); border-color: var(--accent); }
@@ -50,15 +49,15 @@
             <button type="button" id="myLocBtn"><i class="fa-solid fa-location-crosshairs"></i> Use my current location</button>
             <button type="button" class="primary" id="saveBtn" disabled><i class="fa-solid fa-floppy-disk"></i> Save location</button>
         </div>
-        <p class="sub" style="margin-top:.8rem;">Or tap anywhere on the map to place your pin.</p>
+        <p class="sub" style="margin-top:.8rem;">Or tap anywhere on the map to place your pin. You can drag the pin to adjust it.</p>
         <div id="status"></div>
     </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="js/firebase-config.js"></script>
+    <script src="js/maps-config.js"></script>
     <script src="js/set-location.js"></script>
 </body>
 </html>
