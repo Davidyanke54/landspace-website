@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set My Location | LandSpace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .loc-wrap { max-width: 700px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+        .loc-wrap h1 { font-size: 1.8rem; margin-bottom: .3rem; }
+        .loc-wrap .sub { color: var(--text-secondary); margin-bottom: 1rem; }
+        #map { height: 360px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1rem; }
+        .btn-row { display: flex; gap: .7rem; flex-wrap: wrap; }
+        .btn-row button { flex: 1; min-width: 150px; padding: .85rem; border-radius: 8px; font-weight: 600; font-size: .95rem; cursor: pointer; font-family: inherit; border: 1px solid var(--border); background: var(--white); color: var(--text); }
+        .btn-row button.primary { background: var(--accent); color: var(--white); border-color: var(--accent); }
+        .btn-row button:disabled { opacity: .5; cursor: not-allowed; }
+        .note { background: var(--bg-light); border-radius: 8px; padding: .8rem 1rem; font-size: .85rem; color: var(--text-secondary); margin-bottom: 1rem; }
+        #status { margin-top: 1rem; font-weight: 600; font-size: .9rem; }
+        @media (max-width: 768px) { .nav-links { display: flex; gap: 1rem; } }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Land<span>Space</span></a>
+            <nav class="nav-links">
+                <a href="agentdashboard.html">Back to Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="loc-wrap">
+        <h1>Set your location</h1>
+        <p class="sub">Students use this to find agents near them.</p>
+
+        <div class="note">
+            <i class="fa-solid fa-shield-halved"></i>
+            For privacy, we only save your <strong>general area</strong> (about 1 km), never your exact spot. Property addresses stay hidden until a student unlocks them.
+        </div>
+
+        <div id="map"></div>
+
+        <div class="btn-row">
+            <button type="button" id="myLocBtn"><i class="fa-solid fa-location-crosshairs"></i> Use my current location</button>
+            <button type="button" class="primary" id="saveBtn" disabled><i class="fa-solid fa-floppy-disk"></i> Save location</button>
+        </div>
+        <p class="sub" style="margin-top:.8rem;">Or tap anywhere on the map to place your pin.</p>
+        <div id="status"></div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/set-location.js"></script>
+</body>
+</html>
