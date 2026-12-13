@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agents Near You | LandSpace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .near-wrap { max-width: 900px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+        .near-wrap h1 { font-size: 2rem; margin-bottom: .3rem; }
+        .near-wrap .sub { color: var(--text-secondary); margin-bottom: 1.2rem; }
+        .controls { display: flex; gap: .7rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .controls button, .controls select { padding: .8rem 1rem; border-radius: 8px; font-size: .95rem; font-family: inherit; border: 1px solid var(--border); background: var(--white); color: var(--text); }
+        .controls button.primary { background: var(--accent); color: var(--white); border-color: var(--accent); font-weight: 600; cursor: pointer; }
+        .controls select { flex: 1; min-width: 160px; }
+        #nearMap { height: 300px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1.2rem; }
+        #nearStatus { font-weight: 600; margin-bottom: .8rem; }
+        .agent-list { display: grid; gap: 1rem; }
+        .agent-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.2rem; display: flex; gap: 1rem; align-items: center; }
+        .agent-pic { width: 56px; height: 56px; border-radius: 50%; background: var(--bg-light); overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); flex-shrink: 0; }
+        .agent-pic img { width: 100%; height: 100%; object-fit: cover; }
+        .agent-info { flex: 1; min-width: 0; }
+        .agent-name { font-weight: 700; }
+        .agent-verified { color: var(--success); font-size: .8rem; margin-left: .35rem; }
+        .agent-meta { color: var(--text-secondary); font-size: .85rem; }
+        .agent-meta i { color: #f59e0b; }
+        .agent-dist { font-family: 'Fraunces', serif; font-weight: 700; color: var(--primary); font-size: 1.05rem; white-space: nowrap; text-align: right; }
+        .btn-homes { display: inline-block; margin-top: .5rem; background: var(--accent); color: var(--white); padding: .5rem .9rem; border-radius: 8px; font-weight: 600; font-size: .85rem; }
+        .btn-homes:hover { background: var(--accent-dark); }
+        .empty { text-align: center; color: var(--text-secondary); padding: 2rem 1rem; }
+        @media (max-width: 768px) { .nav-links { display: flex; gap: 1rem; } .agent-card { flex-wrap: wrap; } }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Land<span>Space</span></a>
+            <nav class="nav-links">
+                <a href="browse.html">Browse homes</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="near-wrap">
+        <h1>Agents near you</h1>
+        <p class="sub">See who is closest, check their reviews, and view their homes.</p>
+
+        <div class="controls">
+            <button type="button" class="primary" id="findBtn"><i class="fa-solid fa-location-crosshairs"></i> Use my location</button>
+            <select id="areaPick" aria-label="Or pick your area">
+                <option value="">Or pick your area</option>
+                <option value="Sabo">Sabo</option>
+                <option value="Yaba">Yaba</option>
+                <option value="Bariga">Bariga</option>
+            </select>
+        </div>
+
+        <div id="nearMap"></div>
+        <div id="nearStatus" aria-live="polite"></div>
+        <div class="agent-list" id="agentList"></div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/agents-near.js"></script>
+</body>
+</html>
