@@ -1,7 +1,8 @@
 // ============================================
-// AGENTS NEAR YOU — sorts agents by distance from the student.
-// Uses the phone's location (asks permission) or a picked area.
-// Agent locations are coarse (~1 km), saved in "agentLocations".
+// AGENTS NEAR YOU (Google Maps) — sorts agents by distance from
+// the student. Uses the phone's location (asks permission) or a
+// picked area. Agent locations are coarse (~1 km), saved in
+// "agentLocations". Distance is calculated in the browser (free).
 // ============================================
 
 const HIDDEN_STATUSES = ["pending", "rejected", "declined", "deleted", "removed", "expired"];
@@ -21,14 +22,15 @@ const agentList = document.getElementById("agentList");
 
 let agents = [];
 let agentsLoaded = false;
-let origin = null;   // [lat, lng]
+let origin = null;       // [lat, lng]
+let map = null;
+let markers = [];
+let infoWindow = null;
 
-const map = L.map("nearMap").setView([6.5158, 3.385], 12);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 18,
-    attribution: "&copy; OpenStreetMap contributors"
-}).addTo(map);
-const layer = L.layerGroup().addTo(map);
+window.gm_authFailure = function () {
+    nearStatus.textContent = "Google Maps could not start. Check the key and its website restrictions.";
+    nearStatus.style.color = "#dc2626";
+};
 
 function esc(text) {
     const d = document.createElement("div");
@@ -55,6 +57,44 @@ function distanceKm(lat1, lng1, lat2, lng2) {
 function formatDistance(km) {
     if (km < 1) return "Under 1 km";
     return "About " + km.toFixed(1) + " km";
+}
+
+// ---------- MAP ----------
+function initMap() {
+    map = new google.maps.Map(document.getElementById("nearMap"), {
+        center: { lat: 6.5158, lng: 3.385 },
+        zoom: 12,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false
+    });
+    infoWindow = new google.maps.InfoWindow();
+    render();
+}
+
+function addMarker(lat, lng, color, label) {
+    const marker = new google.maps.Marker({
+        position: { lat: lat, lng: lng },
+        map: map,
+        icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 9,
+            fillColor: color,
+            fillOpacity: 0.9,
+            strokeColor: "#ffffff",
+            strokeWeight: 2
+        }
+    });
+    marker.addListener("click", () => {
+        infoWindow.setContent("<strong>" + esc(label) + "</strong>");
+        infoWindow.open(map, marker);
+    });
+    markers.push(marker);
+}
+
+function clearMarkers() {
+    markers.forEach((m) => m.setMap(null));
+    markers = [];
 }
 
 // ---------- LOAD AGENTS ----------
@@ -115,8 +155,6 @@ function loadAgents() {
 
 // ---------- RENDER ----------
 function render() {
-    layer.clearLayers();
-
     if (!agentsLoaded) return;
 
     if (!origin) {
@@ -124,28 +162,32 @@ function render() {
         return;
     }
 
-    L.circleMarker(origin, {
-        radius: 9, color: "#0f172a", fillColor: "#0f172a", fillOpacity: 0.9, weight: 2
-    }).addTo(layer).bindPopup("You are here");
-
     const sorted = agents
         .map((a) => ({ a: a, km: distanceKm(origin[0], origin[1], a.lat, a.lng) }))
         .sort((x, y) => x.km - y.km);
 
-    if (sorted.length === 0) {
-        agentList.innerHTML = `<div class="empty">No agents have set their location yet. Check back soon, or <a href="browse.html" style="color:var(--accent);font-weight:600;">browse all homes</a>.</div>`;
-        map.setView(origin, 13);
-        return;
+    // Map (only once Google Maps has loaded)
+    if (map) {
+        clearMarkers();
+        addMarker(origin[0], origin[1], "#0f172a", "You are here");
+        sorted.forEach((item) => {
+            addMarker(item.a.lat, item.a.lng, "#2563eb", item.a.name + " · " + formatDistance(item.km));
+        });
+
+        const bounds = new google.maps.LatLngBounds();
+        bounds.extend({ lat: origin[0], lng: origin[1] });
+        sorted.slice(0, 5).forEach((item) => bounds.extend({ lat: item.a.lat, lng: item.a.lng }));
+        map.fitBounds(bounds, 40);
+        google.maps.event.addListenerOnce(map, "idle", () => {
+            if (map.getZoom() > 15) map.setZoom(15);
+        });
     }
 
-    sorted.forEach((item) => {
-        L.circleMarker([item.a.lat, item.a.lng], {
-            radius: 9, color: "#1d4ed8", fillColor: "#2563eb", fillOpacity: 0.85, weight: 2
-        }).addTo(layer).bindPopup(esc(item.a.name) + " · " + formatDistance(item.km));
-    });
-
-    const bounds = L.latLngBounds([origin].concat(sorted.slice(0, 5).map((i) => [i.a.lat, i.a.lng])));
-    map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+    // List
+    if (sorted.length === 0) {
+        agentList.innerHTML = `<div class="empty">No agents have set their location yet. Check back soon, or <a href="browse.html" style="color:var(--accent);font-weight:600;">browse all homes</a>.</div>`;
+        return;
+    }
 
     agentList.innerHTML = sorted.map((item) => {
         const a = item.a;
@@ -201,4 +243,9 @@ areaPick.addEventListener("change", () => {
     render();
 });
 
+// ---------- START ----------
 loadAgents();
+loadGoogleMaps(initMap, (message) => {
+    nearStatus.textContent = message + " The list below still works.";
+    nearStatus.style.color = "#dc2626";
+});
