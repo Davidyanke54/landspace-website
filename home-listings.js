@@ -4,7 +4,7 @@
 // "Find agents near you" buttons.
 //
 // If there are no approved listings yet, a friendly message shows.
-// If Firebase cannot be reached, the page is left exactly as it was.
+// If Firebase cannot be reached, a message with a link to browse shows.
 // ============================================
 
 (function () {
@@ -64,8 +64,7 @@
 
             if (latest.length === 0) {
                 grid.innerHTML =
-                    '<p style="grid-column:1/-1;text-align:center;color:#64748b;">' +
-                    'New homes are added by verified agents every day. Check back soon.</p>';
+                    '<p class="grid-note">New homes are added by verified agents every day. Check back soon.</p>';
                 addButtons();
                 return;
             }
@@ -103,6 +102,9 @@
         })
         .catch((error) => {
             console.error("Could not load featured homes:", error);
-            // Leave the page as it is
+            grid.innerHTML =
+                '<p class="grid-note">We could not load homes right now. ' +
+                '<a href="browse.html" style="color:#2563eb;font-weight:600;">Browse all homes</a></p>';
+            addButtons();
         });
 })();
