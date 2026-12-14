@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Landlord Dashboard | LandSpace</title>
+    <title>Agent Dashboard | LandSpace</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -247,6 +247,55 @@
             font-weight: 600;
         }
 
+        /* Share location switch */
+        .loc-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+
+        .loc-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .loc-slider {
+            position: absolute;
+            inset: 0;
+            background: #cbd5e1;
+            border-radius: 30px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .loc-slider:before {
+            content: "";
+            position: absolute;
+            height: 24px;
+            width: 24px;
+            left: 3px;
+            top: 3px;
+            background: #ffffff;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .loc-switch input:checked + .loc-slider {
+            background: #16a34a;
+        }
+
+        .loc-switch input:checked + .loc-slider:before {
+            transform: translateX(22px);
+        }
+
+        .loc-switch input:disabled + .loc-slider {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
         .section-title {
             font-size: 20px;
             font-weight: 700;
@@ -414,9 +463,27 @@
             </div>
         </div>
 
+        <!-- SHARE LOCATION CARD -->
+        <div class="profile-card">
+            <div class="profile-pic-wrap" style="border-radius: 12px;">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div class="profile-info">
+                <div class="profile-name-row">
+                    <h3>Share My Location</h3>
+                    <label class="loc-switch">
+                        <input type="checkbox" id="shareLocationToggle" disabled>
+                        <span class="loc-slider"></span>
+                    </label>
+                </div>
+                <p class="profile-bio">While this is on, students can see your exact location on the map. Turn it off any time. Keep this page open while you are available.</p>
+                <div class="profile-status" id="locationStatus"></div>
+            </div>
+        </div>
+
         <div class="section-title">Your Listings</div>
         <div class="listings-grid" id="landlordListingsGrid">
-            <!-- JavaScript renders this landlord's listings here -->
+            <!-- JavaScript renders this agent's listings here -->
         </div>
     </main>
 
@@ -446,5 +513,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <script src="js/landlorddashboard.js"></script>
+    <script src="js/agent-location.js"></script>
 </body>
-</html> 
+</html>
