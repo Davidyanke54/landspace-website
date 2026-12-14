@@ -79,7 +79,7 @@ myLocBtn.addEventListener("click", () => {
     navigator.geolocation.getCurrentPosition(
         (pos) => {
             setPin(pos.coords.latitude, pos.coords.longitude, 15);
-            say("Location found. Tap Save location.");
+            say("Location found. Saving..."); saveBtn.click();
         },
         () => {
             say("Could not get your location. Allow location access, or tap the map instead.", "#dc2626");
