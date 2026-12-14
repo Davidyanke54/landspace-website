@@ -1,259 +1,312 @@
-// ============================================
-// AGENTS NEAR YOU (Google Maps) — sorts agents by distance from
-// the student. Uses the phone's location (asks permission) or a
-// picked area. Agent locations are coarse (~1 km), saved in
-// "agentLocations". Distance is calculated in the browser (free).
-// ============================================
+// js/agents-near.js
+// "Agents near you": live map of verified, online agents with photo pins + distance list
+(function () {
+    var MAP_ID = "DEMO_MAP_ID";            // replace with your own Map ID before launch
+    var FRESH_MINUTES = 15;                // hide agents not updated within this time
+    var DEFAULT_CENTER = { lat: 6.5244, lng: 3.3792 }; // Lagos, used until we know where the student is
 
-const HIDDEN_STATUSES = ["pending", "rejected", "declined", "deleted", "removed", "expired"];
-const ONLY_AGENTS_WITH_HOMES = true;   // set to false to also show agents with no live homes
+    var noticeEl = document.getElementById('locNotice');
+    var countEl = document.getElementById('nearCount');
+    var listEl = document.getElementById('agentList');
 
-// Approximate centres, used when the student picks an area instead of sharing location
-const AREA_CENTERS = {
-    Sabo: [6.5042, 3.3735],
-    Yaba: [6.5095, 3.3711],
-    Bariga: [6.5372, 3.3924]
-};
+    var map, infoWindow, AdvancedMarkerElement;
+    var mapReady = false;
+    var agents = {};      // uid -> { lat, lng, accuracy, updatedAt }
+    var profiles = {};    // uid -> profile object, or null if none (undefined = not loaded yet)
+    var loadingProfile = {};
+    var markers = {};     // uid -> marker
+    var me = null;        // { lat, lng } of the student
+    var myMarker = null;
+    var serverOffset = 0;
+    var didFit = false;
 
-const findBtn = document.getElementById("findBtn");
-const areaPick = document.getElementById("areaPick");
-const nearStatus = document.getElementById("nearStatus");
-const agentList = document.getElementById("agentList");
+    function showNotice(msg, isError) {
+        noticeEl.textContent = msg;
+        noticeEl.className = 'loc-notice show' + (isError ? ' error' : '');
+    }
 
-let agents = [];
-let agentsLoaded = false;
-let origin = null;       // [lat, lng]
-let map = null;
-let markers = [];
-let infoWindow = null;
+    function serverNow() { return Date.now() + serverOffset; }
 
-window.gm_authFailure = function () {
-    nearStatus.textContent = "Google Maps could not start. Check the key and its website restrictions.";
-    nearStatus.style.color = "#dc2626";
-};
+    function haversine(a, b) {
+        var R = 6371000;
+        var rad = function (d) { return d * Math.PI / 180; };
+        var dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+        var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
 
-function esc(text) {
-    const d = document.createElement("div");
-    d.textContent = text == null ? "" : String(text);
-    return d.innerHTML;
-}
+    function formatDistance(m) {
+        if (m < 1000) return Math.max(10, Math.round(m / 10) * 10) + ' m';
+        return (m / 1000).toFixed(1) + ' km';
+    }
 
-function isPublic(l) {
-    if (!l || l.deleteRequested === true) return false;
-    return !HIDDEN_STATUSES.includes(String(l.status || "").toLowerCase());
-}
+    function timeAgo(ts) {
+        var mins = Math.floor((serverNow() - ts) / 60000);
+        if (mins < 1) return 'Updated just now';
+        return 'Updated ' + mins + ' min ago';
+    }
 
-// Straight-line distance in km between two points
-function distanceKm(lat1, lng1, lat2, lng2) {
-    const R = 6371;
-    const toRad = (x) => x * Math.PI / 180;
-    const dLat = toRad(lat2 - lat1);
-    const dLng = toRad(lng2 - lng1);
-    const a = Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(a));
-}
+    function safeUrl(u) {
+        return (typeof u === 'string' && u.indexOf('https://') === 0) ? u : null;
+    }
 
-function formatDistance(km) {
-    if (km < 1) return "Under 1 km";
-    return "About " + km.toFixed(1) + " km";
-}
+    function agentName(p) {
+        return (p && (p.fullName || p.username)) || 'Agent';
+    }
 
-// ---------- MAP ----------
-function initMap() {
-    map = new google.maps.Map(document.getElementById("nearMap"), {
-        center: { lat: 6.5158, lng: 3.385 },
-        zoom: 12,
-        mapTypeControl: false,
-        streetViewControl: false,
-        fullscreenControl: false
-    });
-    infoWindow = new google.maps.InfoWindow();
-    render();
-}
+    function initials(name) {
+        var parts = String(name).trim().split(/\s+/).slice(0, 2);
+        return parts.map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || 'A';
+    }
 
-function addMarker(lat, lng, color, label) {
-    const marker = new google.maps.Marker({
-        position: { lat: lat, lng: lng },
-        map: map,
-        icon: {
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: 9,
-            fillColor: color,
-            fillOpacity: 0.9,
-            strokeColor: "#ffffff",
-            strokeWeight: 2
+    // Round photo (or initials if there is no photo / it fails to load)
+    function fillAvatar(el, p) {
+        var name = agentName(p);
+        var url = safeUrl(p && p.photoUrl);
+        el.textContent = '';
+        if (url) {
+            var img = document.createElement('img');
+            img.alt = '';
+            img.referrerPolicy = 'no-referrer';
+            img.onerror = function () { el.textContent = initials(name); };
+            img.src = url;
+            el.appendChild(img);
+        } else {
+            el.textContent = initials(name);
         }
-    });
-    marker.addListener("click", () => {
-        infoWindow.setContent("<strong>" + esc(label) + "</strong>");
-        infoWindow.open(map, marker);
-    });
-    markers.push(marker);
-}
+    }
 
-function clearMarkers() {
-    markers.forEach((m) => m.setMap(null));
-    markers = [];
-}
+    function lockedButton() {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-locked';
+        b.disabled = true;
+        var i = document.createElement('i');
+        i.className = 'fa-solid fa-lock';
+        b.appendChild(i);
+        b.appendChild(document.createTextNode(' Contact agent \u00B7 \u20A61,500 pass'));
+        return b;
+    }
 
-// ---------- LOAD AGENTS ----------
-function loadAgents() {
-    nearStatus.textContent = "Loading agents...";
+    function buildPin(p) {
+        var wrap = document.createElement('div');
+        wrap.className = 'pin-wrap';
+        var pin = document.createElement('div');
+        pin.className = 'pin';
+        fillAvatar(pin, p);
+        var tail = document.createElement('div');
+        tail.className = 'pin-tail';
+        wrap.appendChild(pin);
+        wrap.appendChild(tail);
+        return wrap;
+    }
 
-    return Promise.all([
-        db.ref("agentLocations").once("value"),
-        db.ref("listings").once("value")
-    ])
-        .then(([locSnap, listSnap]) => {
-            const homes = {};
-            listSnap.forEach((c) => {
-                const l = c.val();
-                if (isPublic(l) && l.landlordId) {
-                    homes[l.landlordId] = (homes[l.landlordId] || 0) + 1;
-                }
+    function buildInfo(item) {
+        var box = document.createElement('div');
+        box.className = 'iw';
+        var n = document.createElement('div');
+        n.className = 'iw-name';
+        n.textContent = agentName(item.p);
+        var m = document.createElement('div');
+        m.className = 'iw-meta';
+        m.textContent = (item.dist !== null ? formatDistance(item.dist) + ' away \u00B7 ' : '') + timeAgo(item.a.updatedAt);
+        box.appendChild(n);
+        box.appendChild(m);
+        box.appendChild(lockedButton());
+        return box;
+    }
+
+    function openInfo(item) {
+        infoWindow.setContent(buildInfo(item));
+        infoWindow.open({ map: map, anchor: markers[item.uid] });
+    }
+
+    function loadProfile(uid) {
+        if (loadingProfile[uid]) return;
+        loadingProfile[uid] = true;
+        firebase.database().ref('publicProfiles/' + uid).once('value').then(function (snap) {
+            profiles[uid] = snap.val() || null;
+            render();
+        }).catch(function () {
+            profiles[uid] = null;
+            render();
+        });
+    }
+
+    function render() {
+        if (!mapReady) return;
+        var now = serverNow();
+        var items = [];
+
+        Object.keys(agents).forEach(function (uid) {
+            var a = agents[uid];
+            if (!a || typeof a.lat !== 'number' || typeof a.lng !== 'number' || typeof a.updatedAt !== 'number') return;
+            if (now - a.updatedAt > FRESH_MINUTES * 60000) return;
+            if (profiles[uid] === undefined) { loadProfile(uid); return; }
+            items.push({
+                uid: uid, a: a, p: profiles[uid],
+                dist: me ? haversine(me, a) : null
             });
+        });
 
-            const base = [];
-            locSnap.forEach((c) => {
-                const v = c.val();
-                if (v && isFinite(v.lat) && isFinite(v.lng)) {
-                    base.push({ id: c.key, lat: Number(v.lat), lng: Number(v.lng), homes: homes[c.key] || 0 });
-                }
-            });
+        items.sort(function (x, y) {
+            if (x.dist !== null && y.dist !== null) return x.dist - y.dist;
+            return y.a.updatedAt - x.a.updatedAt;
+        });
 
-            const wanted = ONLY_AGENTS_WITH_HOMES ? base.filter((a) => a.homes > 0) : base;
-
-            return Promise.all(wanted.map((a) => {
-                const profileP = db.ref("publicProfiles/" + a.id).once("value").catch(() => null);
-                const verifiedP = db.ref("verifiedAgents/" + a.id).once("value").catch(() => null);
-                const reviewsP = db.ref("reviews/" + a.id).once("value").catch(() => null);
-                return Promise.all([profileP, verifiedP, reviewsP]).then(([pSnap, vSnap, rSnap]) => {
-                    const p = (pSnap && pSnap.val()) || {};
-                    let total = 0, count = 0;
-                    if (rSnap) rSnap.forEach((r) => { total += (r.val().rating || 0); count++; });
-                    a.name = p.fullName || p.username || "Agent";
-                    a.pic = p.photoUrl || "";
-                    a.verified = !!vSnap && vSnap.val() === true;
-                    a.avg = count ? (total / count).toFixed(1) : null;
-                    a.reviews = count;
-                    return a;
+        // --- markers ---
+        var visible = {};
+        items.forEach(function (it) { visible[it.uid] = true; });
+        Object.keys(markers).forEach(function (uid) {
+            if (!visible[uid]) { markers[uid].map = null; delete markers[uid]; }
+        });
+        items.forEach(function (it) {
+            var pos = { lat: it.a.lat, lng: it.a.lng };
+            if (markers[it.uid]) {
+                markers[it.uid].position = pos;
+            } else {
+                var mk = new AdvancedMarkerElement({
+                    map: map, position: pos, content: buildPin(it.p), title: agentName(it.p)
                 });
-            }));
-        })
-        .then((list) => {
-            agents = list;
-            agentsLoaded = true;
-            nearStatus.textContent = "";
+                mk.addListener('click', function () { openInfo(it); });
+                markers[it.uid] = mk;
+            }
+        });
+
+        // --- list ---
+        listEl.textContent = '';
+        if (!items.length) {
+            countEl.textContent = '';
+            var box = document.createElement('div');
+            box.className = 'state-box';
+            var ic = document.createElement('i');
+            ic.className = 'fa-solid fa-location-crosshairs';
+            box.appendChild(ic);
+            box.appendChild(document.createTextNode('No agents are online near you right now. Check back soon.'));
+            listEl.appendChild(box);
+        } else {
+            countEl.textContent = items.length + (items.length === 1 ? ' agent online' : ' agents online');
+            items.forEach(function (it) {
+                var card = document.createElement('div');
+                card.className = 'agent-card';
+
+                var top = document.createElement('div');
+                top.className = 'agent-top';
+                var av = document.createElement('div');
+                av.className = 'agent-avatar';
+                fillAvatar(av, it.p);
+                var info = document.createElement('div');
+                var nm = document.createElement('div');
+                nm.className = 'agent-name';
+                nm.textContent = agentName(it.p);
+                var meta = document.createElement('div');
+                meta.className = 'agent-meta';
+                meta.textContent = timeAgo(it.a.updatedAt);
+                info.appendChild(nm);
+                info.appendChild(meta);
+                top.appendChild(av);
+                top.appendChild(info);
+                if (it.dist !== null) {
+                    var d = document.createElement('div');
+                    d.className = 'agent-dist';
+                    d.textContent = formatDistance(it.dist);
+                    top.appendChild(d);
+                }
+                top.addEventListener('click', function () {
+                    map.panTo({ lat: it.a.lat, lng: it.a.lng });
+                    map.setZoom(Math.max(map.getZoom() || 0, 16));
+                    openInfo(it);
+                    document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+
+                card.appendChild(top);
+                card.appendChild(lockedButton());
+                listEl.appendChild(card);
+            });
+        }
+
+        // --- fit the map once, to show the student and the agents ---
+        if (!didFit && items.length) {
+            didFit = true;
+            var bounds = new google.maps.LatLngBounds();
+            if (me) bounds.extend(me);
+            items.forEach(function (it) { bounds.extend({ lat: it.a.lat, lng: it.a.lng }); });
+            map.fitBounds(bounds, 70);
+            google.maps.event.addListenerOnce(map, 'idle', function () {
+                if (map.getZoom() > 17) map.setZoom(17);
+            });
+        }
+    }
+
+    function locateStudent() {
+        if (!navigator.geolocation) {
+            showNotice('This browser does not support location, so distances cannot be shown.', false);
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            var dot = document.createElement('div');
+            dot.className = 'me-dot';
+            if (myMarker) myMarker.map = null;
+            myMarker = new AdvancedMarkerElement({ map: map, position: me, content: dot, title: 'You are here' });
+            if (!didFit) map.setCenter(me);
+            if (!didFit) map.setZoom(14);
             render();
-        })
-        .catch((error) => {
-            console.error(error);
-            nearStatus.textContent = "Could not load agents. Check your connection and refresh.";
-            nearStatus.style.color = "#dc2626";
-        });
-}
-
-// ---------- RENDER ----------
-function render() {
-    if (!agentsLoaded) return;
-
-    if (!origin) {
-        agentList.innerHTML = `<div class="empty"><i class="fa-solid fa-location-dot"></i><br>Tap "Use my location" or pick your area to see agents near you.</div>`;
-        return;
+        }, function (err) {
+            if (err.code === 1) {
+                showNotice('Allow location for this site in Chrome (lock icon next to the address) to see how far each agent is from you.', false);
+            } else {
+                showNotice('Could not find your location. Turn on GPS and reload the page to see distances.', false);
+            }
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
     }
 
-    const sorted = agents
-        .map((a) => ({ a: a, km: distanceKm(origin[0], origin[1], a.lat, a.lng) }))
-        .sort((x, y) => x.km - y.km);
+    async function initMap() {
+        try {
+            var mapsLib = await google.maps.importLibrary('maps');
+            var markerLib = await google.maps.importLibrary('marker');
+            AdvancedMarkerElement = markerLib.AdvancedMarkerElement;
+            map = new mapsLib.Map(document.getElementById('map'), {
+                center: DEFAULT_CENTER, zoom: 12, mapId: MAP_ID,
+                mapTypeControl: false, streetViewControl: false, fullscreenControl: true
+            });
+            infoWindow = new google.maps.InfoWindow();
+            mapReady = true;
 
-    // Map (only once Google Maps has loaded)
-    if (map) {
-        clearMarkers();
-        addMarker(origin[0], origin[1], "#0f172a", "You are here");
-        sorted.forEach((item) => {
-            addMarker(item.a.lat, item.a.lng, "#2563eb", item.a.name + " · " + formatDistance(item.km));
-        });
+            locateStudent();
 
-        const bounds = new google.maps.LatLngBounds();
-        bounds.extend({ lat: origin[0], lng: origin[1] });
-        sorted.slice(0, 5).forEach((item) => bounds.extend({ lat: item.a.lat, lng: item.a.lng }));
-        map.fitBounds(bounds, 40);
-        google.maps.event.addListenerOnce(map, "idle", () => {
-            if (map.getZoom() > 15) map.setZoom(15);
-        });
-    }
+            firebase.database().ref('agentLocations').on('value', function (snap) {
+                agents = snap.val() || {};
+                render();
+            }, function (err) {
+                console.error('agentLocations read failed:', err);
+                showNotice('Could not load agents right now. Please try again.', true);
+            });
 
-    // List
-    if (sorted.length === 0) {
-        agentList.innerHTML = `<div class="empty">No agents have set their location yet. Check back soon, or <a href="browse.html" style="color:var(--accent);font-weight:600;">browse all homes</a>.</div>`;
-        return;
-    }
-
-    agentList.innerHTML = sorted.map((item) => {
-        const a = item.a;
-        const pic = a.pic ? `<img src="${esc(a.pic)}" alt="">` : `<i class="fa-solid fa-user"></i>`;
-        const verified = a.verified ? `<span class="agent-verified"><i class="fa-solid fa-circle-check"></i> Verified</span>` : "";
-        const rating = a.avg
-            ? `<i class="fa-solid fa-star"></i> ${a.avg} (${a.reviews} review${a.reviews > 1 ? "s" : ""})`
-            : "No reviews yet";
-        return `
-            <article class="agent-card">
-                <div class="agent-pic">${pic}</div>
-                <div class="agent-info">
-                    <div class="agent-name">${esc(a.name)}${verified}</div>
-                    <div class="agent-meta">${rating} · ${a.homes} home${a.homes === 1 ? "" : "s"}</div>
-                    <a class="btn-homes" href="browse.html?agent=${encodeURIComponent(a.id)}">See their homes</a>
-                </div>
-                <div class="agent-dist">${formatDistance(item.km)}</div>
-            </article>`;
-    }).join("");
-}
-
-// ---------- GET THE STUDENT'S POSITION ----------
-findBtn.addEventListener("click", () => {
-    if (!navigator.geolocation) {
-        nearStatus.textContent = "Your browser cannot share location. Pick your area instead.";
-        nearStatus.style.color = "#dc2626";
-        return;
-    }
-    nearStatus.style.color = "";
-    nearStatus.textContent = "Finding your location...";
-    areaPick.value = "";
-
-    navigator.geolocation.getCurrentPosition(
-        (pos) => {
-            origin = [pos.coords.latitude, pos.coords.longitude];
-            nearStatus.textContent = "";
+            setInterval(render, 30000); // drops agents that go stale
             render();
-        },
-        () => {
-            nearStatus.textContent = "We could not get your location. Allow location access, or pick your area instead.";
-            nearStatus.style.color = "#dc2626";
-        },
-        { enableHighAccuracy: false, timeout: 12000 }
-    );
-});
-
-areaPick.addEventListener("change", () => {
-    const c = AREA_CENTERS[areaPick.value];
-    if (!c) return;
-    origin = c;
-    nearStatus.style.color = "";
-    nearStatus.textContent = "";
-    render();
-});
-
-// ---------- START ----------
-firebase.auth().onAuthStateChanged((user) => {
-    if (!user) {
-        window.location.href = "login.html";
-        return;
+        } catch (e) {
+            console.error(e);
+            showNotice('The map could not be started. Check that the Maps JavaScript API is enabled for your key.', true);
+        }
     }
-    loadAgents();
-});
 
-loadGoogleMaps(initMap, (message) => {
-    nearStatus.textContent = message + " The list below still works.";
-    nearStatus.style.color = "#dc2626";
-});
+    function start(user) {
+        if (!user) { window.location.href = 'login.html'; return; }
+        firebase.database().ref('.info/serverTimeOffset').once('value').then(function (s) {
+            serverOffset = s.val() || 0;
+        }).catch(function () {}).then(function () {
+            loadGoogleMaps(initMap, function (msg) {
+                showNotice(msg, true);
+            });
+        });
+    }
+
+    var started = false;
+    firebase.auth().onAuthStateChanged(function (user) {
+        if (started) return;
+        started = true;
+        start(user);
+    });
+})();
