@@ -5,7 +5,7 @@
 // to the Maps JavaScript API only.
 // ============================================
 
-const GOOGLE_MAPS_KEY = "AIzaSyCUzxrgWkMw3RtohPUYgWTERTPHNSS-ATk;
+const GOOGLE_MAPS_KEY = "AIzaSyBrK9Q4cQ1WDiXfxahyfjM2Ge8CFgODm-0";
 
 function loadGoogleMaps(onReady, onFail) {
     if (!GOOGLE_MAPS_KEY || GOOGLE_MAPS_KEY.indexOf("PASTE_") === 0) {
