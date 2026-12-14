@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing | LandSpace</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px; }
+  .back { display: inline-block; margin: 6px 0 12px; color: #2563eb; text-decoration: none; font-weight: 600; }
+  .gallery { position: relative; background: #e2e8f0; border-radius: 14px; overflow: hidden; }
+  .main-media { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #000; }
+  .thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; }
+  .thumbs img, .thumbs .vthumb { width: 72px; height: 56px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; flex: 0 0 auto; cursor: pointer; }
+  .thumbs .vthumb { background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .thumbs .active { border-color: #2563eb; }
+  h1 { font-size: 1.35rem; margin: 10px 0 4px; }
+  .price { font-size: 1.4rem; font-weight: 800; color: #16a34a; margin-bottom: 10px; }
+  .card { background: #fff; border-radius: 14px; padding: 14px; margin: 12px 0; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .card h2 { font-size: 1rem; margin: 0 0 8px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: .93rem; }
+  .row:last-child { border-bottom: 0; }
+  .row span:first-child { color: #64748b; }
+  .btn { display: block; text-align: center; padding: 13px; border-radius: 12px; font-weight: 700; text-decoration: none; background: #2563eb; color: #fff; margin-top: 8px; }
+  .locked { background: #fff7ed; color: #9a3412; padding: 12px; border-radius: 10px; font-size: .92rem; }
+  #state { text-align: center; padding: 40px 10px; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="browse.html">&larr; Back to listings</a>
+  <div id="state">Loading listing...</div>
+  <div id="content" style="display:none">
+    <div class="gallery" id="gallery"></div>
+    <div class="thumbs" id="thumbs"></div>
+    <h1 id="title"></h1>
+    <div class="price" id="price"></div>
+    <div class="card" id="descCard" style="display:none"><h2>Description</h2><div id="desc"></div></div>
+    <div class="card"><h2>Details</h2><div id="details"></div></div>
+    <div class="card"><h2>Agent</h2><div id="agent"></div></div>
+    <div class="card"><h2>Contact and address</h2><div id="contact"></div></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/listing.js"></script>
+</body>
+</html>
