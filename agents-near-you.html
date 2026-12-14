@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agents Near You | LandSpace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .near-wrap { max-width: 1200px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+        .near-head h1 { font-size: 2rem; margin-bottom: .25rem; }
+        .near-head p { color: var(--text-secondary); margin-bottom: 1.25rem; }
+
+        .loc-notice { display: none; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: .8rem 1rem; border-radius: 10px; font-size: .9rem; margin-bottom: 1rem; }
+        .loc-notice.show { display: block; }
+        .loc-notice.error { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+
+        #map { height: 55vh; min-height: 320px; border-radius: 14px; border: 1px solid var(--border); background: #e2e8f0; margin-bottom: 1.5rem; }
+
+        .near-count { font-weight: 600; margin-bottom: 1rem; }
+        .agent-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+        .agent-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+        .agent-top { display: flex; align-items: center; gap: .8rem; cursor: pointer; }
+        .agent-avatar { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #dbeafe; color: #1d4ed8; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 0 0 2px #2563eb; }
+        .agent-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .agent-name { font-weight: 700; font-size: 1rem; }
+        .agent-meta { color: var(--text-secondary); font-size: .82rem; }
+        .agent-dist { margin-left: auto; font-weight: 700; color: #2563eb; white-space: nowrap; }
+
+        .btn-locked { width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #64748b; font-weight: 600; font-size: .9rem; cursor: not-allowed; font-family: inherit; }
+
+        .state-box { text-align: center; padding: 2.5rem 1rem; color: var(--text-secondary); grid-column: 1 / -1; }
+        .state-box i { font-size: 2rem; color: #cbd5e1; margin-bottom: .75rem; display: block; }
+
+        /* Map pins */
+        .pin-wrap { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .pin { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; border: 3px solid #2563eb; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+        .pin img { width: 100%; height: 100%; object-fit: cover; }
+        .pin-tail { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid #2563eb; margin-top: -1px; }
+        .me-dot { width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(37,99,235,.25); }
+
+        .iw { min-width: 200px; font-family: 'Inter', sans-serif; }
+        .iw-name { font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+        .iw-meta { color: #64748b; font-size: .82rem; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Land<span>Space</span></a>
+            <nav class="nav-links" id="navLinks">
+                <a href="browse.html">Browse homes</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="near-wrap">
+        <div class="near-head">
+            <h1>Agents near you</h1>
+            <p>Verified agents who are online right now, shown at their live location.</p>
+        </div>
+
+        <div class="loc-notice" id="locNotice"></div>
+        <div id="map"></div>
+
+        <div class="near-count" id="nearCount" aria-live="polite"></div>
+        <div class="agent-list" id="agentList">
+            <div class="state-box"><i class="fa-solid fa-spinner fa-spin"></i>Loading map...</div>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/maps-config.js"></script>
+    <script src="js/agents-near.js"></script>
+</body>
+</html>
