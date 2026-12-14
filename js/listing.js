@@ -29,7 +29,6 @@ function formatPrice(p) {
   return String(p);
 }
 
-// ---------- gallery ----------
 function buildGallery(l) {
   const media = [];
   let photos = [];
@@ -43,7 +42,7 @@ function buildGallery(l) {
     const single = l.photoUrl || l.imageUrl;
     if (single) media.push({ type: "photo", url: single });
   }
-  if (l.videoUrl) media.push({ type: "video", url: l.videoUrl, thumb: l.videoThumb || "" });
+  if (l.videoUrl) media.push({ type: "video", url: l.videoUrl });
 
   const gallery = document.getElementById("gallery");
   const thumbs = document.getElementById("thumbs");
@@ -81,10 +80,10 @@ function buildGallery(l) {
   show(0);
 }
 
-// ---------- details ----------
 const HIDDEN = ["id", "title", "name", "description", "desc", "photos", "photoUrl", "imageUrl",
   "videoUrl", "videoThumb", "video", "createdAt", "updatedAt", "landlordId", "agentId", "uid",
-  "price", "rent", "amount", "status", "approved", "phone", "address", "landlordPhone"];
+  "price", "rent", "amount", "status", "approved", "phone", "address", "landlordPhone",
+  "deleteRequested"];
 
 function buildDetails(l) {
   const box = document.getElementById("details");
@@ -98,19 +97,17 @@ function buildDetails(l) {
   box.innerHTML = html || '<div style="color:#64748b">No extra details.</div>';
 }
 
-// ---------- agent ----------
 function buildAgent(l) {
   const agentId = l.landlordId || l.agentId || l.uid;
   const box = document.getElementById("agent");
   if (!agentId) { box.textContent = "Agent info not available."; return; }
-  database.ref("users/" + agentId).once("value").then(function (s) {
+  database.ref("publicProfiles/" + agentId).once("value").then(function (s) {
     const u = s.val();
-    const name = u && (u.fullName || u.name || u.username);
+    const name = u && (u.fullName || u.username);
     box.textContent = name ? name : "Verified agent";
   }).catch(function () { box.textContent = "Verified agent"; });
 }
 
-// ---------- private contact ----------
 function buildContact() {
   const box = document.getElementById("contact");
   database.ref("listingSecrets/" + id).once("value").then(function (s) {
@@ -128,13 +125,14 @@ function buildContact() {
   });
 }
 
-// ---------- load ----------
-if (!id) {
-  stateEl.textContent = "No listing selected.";
-} else {
+function loadListing(user) {
+  if (!id) { stateEl.textContent = "No listing selected."; return; }
   database.ref("listings/" + id).once("value").then(function (snap) {
     const l = snap.val();
-    if (!l) { stateEl.textContent = "This listing was not found or is no longer available."; return; }
+    if (!l || (l.status === "pending" && l.landlordId !== user.uid)) {
+      stateEl.textContent = "This listing was not found or is no longer available.";
+      return;
+    }
     document.title = (l.title || "Listing") + " | LandSpace";
     document.getElementById("title").textContent = l.title || l.name || "Listing";
     document.getElementById("price").textContent = formatPrice(pick(l, ["price", "rent", "amount"]));
@@ -154,3 +152,8 @@ if (!id) {
     stateEl.textContent = "Could not load this listing. Please try again.";
   });
 }
+
+firebase.auth().onAuthStateChanged(function (user) {
+  if (!user) { window.location.href = "login.html"; return; }
+  loadListing(user);
+});
