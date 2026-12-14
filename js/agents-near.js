@@ -125,15 +125,16 @@ function loadAgents() {
             const wanted = ONLY_AGENTS_WITH_HOMES ? base.filter((a) => a.homes > 0) : base;
 
             return Promise.all(wanted.map((a) => {
-                const profileP = db.ref("users/" + a.id).once("value").catch(() => null);
+                const profileP = db.ref("publicProfiles/" + a.id).once("value").catch(() => null);
+                const verifiedP = db.ref("verifiedAgents/" + a.id).once("value").catch(() => null);
                 const reviewsP = db.ref("reviews/" + a.id).once("value").catch(() => null);
-                return Promise.all([profileP, reviewsP]).then(([pSnap, rSnap]) => {
+                return Promise.all([profileP, verifiedP, reviewsP]).then(([pSnap, vSnap, rSnap]) => {
                     const p = (pSnap && pSnap.val()) || {};
                     let total = 0, count = 0;
                     if (rSnap) rSnap.forEach((r) => { total += (r.val().rating || 0); count++; });
-                    a.name = p.fullName || "Agent";
-                    a.pic = p.profilePicUrl || "";
-                    a.verified = p.verified === true;
+                    a.name = p.fullName || p.username || "Agent";
+                    a.pic = p.photoUrl || "";
+                    a.verified = !!vSnap && vSnap.val() === true;
                     a.avg = count ? (total / count).toFixed(1) : null;
                     a.reviews = count;
                     return a;
@@ -244,7 +245,14 @@ areaPick.addEventListener("change", () => {
 });
 
 // ---------- START ----------
-loadAgents();
+firebase.auth().onAuthStateChanged((user) => {
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+    loadAgents();
+});
+
 loadGoogleMaps(initMap, (message) => {
     nearStatus.textContent = message + " The list below still works.";
     nearStatus.style.color = "#dc2626";
