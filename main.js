@@ -21,7 +21,9 @@ if (searchForm) {
             return;
         }
 
-        // Go to the browse page with the area as a query parameter
-        window.location.href = `browse.html?area=${encodeURIComponent(area)}`;
+        // The homepage uses small letters (sabo); the browse page uses Sabo
+        const areaName = area.charAt(0).toUpperCase() + area.slice(1).toLowerCase();
+
+        window.location.href = `browse.html?area=${encodeURIComponent(areaName)}`;
     });
 }
