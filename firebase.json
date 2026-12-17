@@ -2,6 +2,14 @@
   "hosting": {
     "site": "landspace-app",
     "public": ".",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      { "source": "/landlorddashboard.html", "destination": "/agentdashboard.html" },
+      { "source": "/Agentdashboard.html", "destination": "/agentdashboard.html" }
+    ],
+    "headers": [
+      { "source": "**/*.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    ]
   }
 }
