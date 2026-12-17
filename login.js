@@ -106,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             firebase.auth().signInWithEmailAndPassword(email, password)
                 .then(() => {
-                    window.location.href = "landlorddashboard.html";
+                    window.location.href = "agentdashboard.html";
                 })
                 .catch((error) => {
                     showError("landlordError", getFriendlyErrorMessage(error));
