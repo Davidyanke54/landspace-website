@@ -3,55 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home Details | LandSpace</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <title>Post a Listing | LandSpace</title>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <style>
-        .detail-wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
-        .back-link { display: inline-flex; gap: .4rem; align-items: center; color: var(--text-secondary); font-size: .9rem; margin-bottom: 1rem; }
-        .back-link:hover { color: var(--accent); }
-        .detail-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: start; }
-
-        .detail-media { border-radius: var(--radius); overflow: hidden; background: #e2e8f0; aspect-ratio: 4 / 3; }
-        .detail-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .detail-media video { width: 100%; height: 100%; object-fit: contain; background: #0f172a; display: block; }
-
-        .thumbs { display: flex; gap: .5rem; margin-top: .6rem; overflow-x: auto; padding-bottom: .3rem; }
-        .thumb { position: relative; flex: 0 0 auto; width: 76px; height: 58px; border: 2px solid transparent; border-radius: 8px; overflow: hidden; padding: 0; background: #e2e8f0; cursor: pointer; }
-        .thumb.active { border-color: var(--accent); }
-        .thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .thumb .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(15, 23, 42, .45); font-size: 1.1rem; }
-
-        .detail-area { display: inline-block; background: var(--primary); color: var(--white); font-size: .78rem; font-weight: 600; padding: .3rem .75rem; border-radius: 6px; margin-bottom: .6rem; }
-        .detail-title { font-size: 1.7rem; margin-bottom: .4rem; }
-        .detail-price { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 700; color: var(--primary); margin-bottom: 1rem; }
-        .detail-price small { font-family: 'Inter', sans-serif; font-size: .85rem; font-weight: 500; color: var(--text-secondary); }
-        .panel { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem; margin-bottom: 1.2rem; }
-        .panel h3 { font-size: 1.05rem; margin-bottom: .6rem; }
-        .detail-desc { white-space: pre-line; color: var(--text); }
-        .lock-box { display: flex; gap: .8rem; align-items: center; }
-        .lock-box i { font-size: 1.5rem; color: var(--accent); }
-        .lock-box p { font-size: .88rem; color: var(--text-secondary); }
-        .btn-unlock { display: block; text-align: center; background: var(--accent); color: var(--white); padding: .8rem; border-radius: 8px; font-weight: 600; margin-top: .9rem; }
-        .btn-unlock:hover { background: var(--accent-dark); }
-        .lord-head { display: flex; gap: .8rem; align-items: center; margin-bottom: .6rem; }
-        .lord-pic { width: 52px; height: 52px; border-radius: 50%; background: var(--bg-light); overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); flex-shrink: 0; }
-        .lord-pic img { width: 100%; height: 100%; object-fit: cover; }
-        .lord-name { font-weight: 700; }
-        .lord-verified { color: var(--success); font-size: .8rem; margin-left: .35rem; }
-        .lord-rating { color: var(--text-secondary); font-size: .85rem; }
-        .lord-rating i { color: #f59e0b; }
-        .lord-bio { color: var(--text-secondary); font-size: .9rem; }
-        .review { padding: .8rem 0; border-top: 1px solid var(--border); }
-        .review .stars { color: #f59e0b; letter-spacing: 1px; }
-        .review .who { font-size: .8rem; color: var(--text-secondary); }
-        .state-box { text-align: center; padding: 4rem 1rem; color: var(--text-secondary); }
-        .state-box i { font-size: 2rem; color: #cbd5e1; display: block; margin-bottom: .75rem; }
-        @media (max-width: 800px) { .detail-grid { grid-template-columns: 1fr; } .nav-links { display: flex; gap: 1rem; } }
+        .post-wrap { max-width: 640px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+        .post-wrap h1 { font-size: 1.6rem; margin-bottom: .3rem; }
+        .post-sub { color: #64748b; font-size: .9rem; margin-bottom: 1.2rem; }
+        .back-link { display: inline-flex; gap: .4rem; align-items: center; color: #64748b; font-size: .9rem; margin-bottom: 1rem; text-decoration: none; }
+        .field { margin-bottom: 1rem; }
+        .field label { display: block; font-weight: 600; font-size: .85rem; color: #334155; margin-bottom: .35rem; }
+        .field input, .field textarea { width: 100%; padding: .7rem .8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: .95rem; font-family: inherit; box-sizing: border-box; }
+        .field textarea { min-height: 110px; resize: vertical; }
+        .hint { font-size: .78rem; color: #64748b; margin-top: .3rem; }
+        .btn-submit { width: 100%; background: #2563eb; color: #fff; border: none; padding: .9rem; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+        .btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+        .status { margin-top: 1rem; font-size: .9rem; font-weight: 600; }
+        .status.error { color: #dc2626; }
+        .status.ok { color: #16a34a; }
+        .previews { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; }
+        .previews img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
     </style>
 </head>
 <body>
@@ -59,24 +31,64 @@
     <header class="navbar">
         <div class="nav-container">
             <a href="index.html" class="logo">Land<span>Space</span></a>
-            <nav class="nav-links" id="navLinks">
-                <a href="login.html">Login</a>
-                <a href="signup.html" class="btn-primary">Create Account</a>
-            </nav>
         </div>
     </header>
 
-    <main class="detail-wrap">
-        <a href="browse.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to all homes</a>
-        <div id="detail">
-            <div class="state-box"><i class="fa-solid fa-spinner fa-spin"></i>Loading home...</div>
+    <main class="post-wrap">
+        <a href="agentdashboard.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</a>
+        <h1>Post a Listing</h1>
+        <p class="post-sub">Add the home details. Phone and address stay locked until a student pays.</p>
+
+        <div class="field">
+            <label for="title">Title</label>
+            <input type="text" id="title" placeholder="e.g. Self-contained room near campus" maxlength="100">
         </div>
+
+        <div class="field">
+            <label for="area">Area</label>
+            <input type="text" id="area" placeholder="e.g. Akoka" maxlength="60">
+        </div>
+
+        <div class="field">
+            <label for="price">Price per year (₦)</label>
+            <input type="number" id="price" placeholder="e.g. 350000" min="0">
+        </div>
+
+        <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" placeholder="Describe the home, facilities, rules..."></textarea>
+        </div>
+
+        <div class="field">
+            <label for="phone">Your phone number (locked)</label>
+            <input type="tel" id="phone" placeholder="e.g. 08012345678">
+        </div>
+
+        <div class="field">
+            <label for="address">Exact address (locked)</label>
+            <input type="text" id="address" placeholder="Full street address">
+        </div>
+
+        <div class="field">
+            <label for="photos">Photos (up to 6)</label>
+            <input type="file" id="photos" accept="image/*" multiple>
+            <div class="previews" id="previews"></div>
+        </div>
+
+        <div class="field">
+            <label for="video">Video (optional, 1 only)</label>
+            <input type="file" id="video" accept="video/*">
+            <div class="hint">Keep it short so it uploads fast.</div>
+        </div>
+
+        <button class="btn-submit" id="submitBtn">Post Listing</button>
+        <div class="status" id="status"></div>
     </main>
 
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="js/firebase-config.js"></script>
-    <script src="js/listing.js"></script>
+    <script src="js/post-listing.js"></script>
 </body>
 </html>
