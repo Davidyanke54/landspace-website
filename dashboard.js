@@ -144,7 +144,7 @@ function loadLandlordMiniProfile(landlordId, listingId) {
         if (!profile) return;
 
         const picHtml = profile.profilePicUrl
-            ? `<img src="${profile.profilePicUrl}" alt="${profile.fullName || 'Landlord'}">`
+            ? `<img src="${profile.profilePicUrl}" alt="${profile.fullName || 'Agent'}">`
             : `<i class="fa-solid fa-user"></i>`;
 
         const verifiedHtml = profile.verified === true
@@ -154,7 +154,7 @@ function loadLandlordMiniProfile(landlordId, listingId) {
         rowEl.innerHTML = `
             <div class="landlord-pic">${picHtml}</div>
             <div class="landlord-meta">
-                <div class="name-row">${profile.fullName || "Landlord"} ${verifiedHtml}</div>
+                <div class="name-row">${profile.fullName || "Agent"} ${verifiedHtml}</div>
                 <div class="rating-row" id="rating-${listingId}">Loading rating...</div>
             </div>
         `;

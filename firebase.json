@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "landspace-app",
+    "public": ".",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+  }
+}
