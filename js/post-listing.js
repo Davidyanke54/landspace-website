@@ -2,8 +2,8 @@
 // POST LISTING PAGE — agent posts a home with photos + video
 // ============================================
 
-const CLOUD_NAME = "YOUR_CLOUD_NAME";        // CHANGE THIS
-const UPLOAD_PRESET = "YOUR_UNSIGNED_PRESET"; // CHANGE THIS
+const CLOUD_NAME = "n1p8w6ol";
+const UPLOAD_PRESET = "landspace_uploads";
 
 const MAX_PHOTOS = 6;
 const ALLOWED_ROLES = ["agent", "landlord"];
