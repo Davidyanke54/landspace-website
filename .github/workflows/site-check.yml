@@ -1,0 +1,81 @@
+name: site-check
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      trust:
+        description: 'Save the live site as trusted'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check live site
+        env:
+          TRUST: ${{ inputs.trust }}
+        run: |
+          python3 - <<'EOF'
+          import hashlib, os, re, sys, urllib.request, urllib.error
+          from urllib.parse import urljoin, urlparse
+
+          HOST = 'landspace-app.web.app'
+          SITE = 'https://' + HOST + '/'
+          OK = {HOST, 'www.gstatic.com', 'js.paystack.co'}
+          START = ['', 'login.html', 'signup.html', 'studentdashboard.html', 'agentdashboard.html',
+                   'post-listing.html', 'browse.html', 'listing.html', 'profile.html', 'admin.html']
+
+          problems, snap, seen = [], [], set()
+          todo = [urljoin(SITE, p) for p in START]
+          while todo:
+              url = todo.pop(0)
+              if url in seen: continue
+              seen.add(url)
+              path = urlparse(url).path
+              try:
+                  r = urllib.request.urlopen(url, timeout=30)
+                  final, headers, body = r.geturl(), r.headers, r.read()
+              except urllib.error.HTTPError as e:
+                  snap.append('%s %s' % (path, e.code))
+                  continue
+              if urlparse(final).netloc != HOST:
+                  problems.append('Redirects outside the site: ' + path)
+                  continue
+              snap.append('%s %s' % (path, hashlib.sha256(body).hexdigest()))
+              if url == SITE:
+                  csp = headers.get('Content-Security-Policy') or 'none'
+                  snap.append('security-header ' + hashlib.sha256(csp.encode()).hexdigest())
+              if 'html' in headers.get('Content-Type', ''):
+                  text = body.decode('utf-8', 'ignore')
+                  for src in re.findall(r'<script[^>]+src=["\']([^"\']+)', text, re.I):
+                      if urlparse(urljoin(final, src)).netloc not in OK:
+                          problems.append('Unknown outside script on ' + path)
+                  for ref in re.findall(r'(?:src|href)=["\']([^"\'#?]+\.(?:js|css|html))', text, re.I):
+                      full = urljoin(final, ref)
+                      if urlparse(full).netloc == HOST: todo.append(full)
+
+          if os.environ.get('TRUST') == 'true':
+              os.makedirs('monitor', exist_ok=True)
+              open('monitor/baseline.txt', 'w').write('\n'.join(sorted(snap)) + '\n')
+          elif not os.path.exists('monitor/baseline.txt'):
+              problems.append('No trusted copy yet: run with trust ticked')
+          else:
+              old = set(open('monitor/baseline.txt').read().splitlines())
+              problems += ['Changed: ' + p for p in sorted({l.split()[0] for l in old ^ set(snap)})]
+
+          if problems:
+              print('\n'.join(problems))
+              sys.exit(1)
+          print('All good')
+          EOF
+      - name: Save trusted copy
+        if: ${{ inputs.trust }}
+        run: |
+          git config user.name site-check
+          git config user.email actions@users.noreply.github.com
+          git add monitor/baseline.txt
+          git diff --cached --quiet || (git commit -m "Trust live site" && git push)
