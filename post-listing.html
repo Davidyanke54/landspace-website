@@ -46,7 +46,12 @@
 
         <div class="field">
             <label for="area">Area</label>
-            <input type="text" id="area" placeholder="e.g. Akoka" maxlength="60">
+            <select id="area" style="width:100%;padding:12px 14px;border-radius:8px;border:1px solid #cbd5e1;font-size:16px;background:#fff;font-family:inherit;">
+                <option value="">Choose the street / area</option>
+                <option value="Sabo">Sabo</option>
+                <option value="Yaba">Yaba</option>
+                <option value="Bariga">Bariga</option>
+            </select>
         </div>
 
         <div class="field">
@@ -85,9 +90,11 @@
         <div class="status" id="status"></div>
     </main>
 
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="js/security.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <script src="js/post-listing.js"></script>
 </body>

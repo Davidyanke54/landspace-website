@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /landlorddashboard.html
+Disallow: /studentdashboard.html
+Disallow: /post-listing.html
+
+Sitemap: https://landspace.name.ng/sitemap.xml

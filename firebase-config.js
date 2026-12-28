@@ -16,6 +16,11 @@ const firebaseConfig = {
 
 // Initialize Firebase
 firebase.initializeApp(firebaseConfig);
+if (firebase.appCheck) {
+  try {
+    firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider('6Ld-FFAuAAAAAAYDkjocg6HeXhn_mACXw_6HV3vW'), true);
+  } catch (e) { console.warn('App Check', e); }
+}
 
 // Reference to the Realtime Database — used across all LandSpace pages
 const db = firebase.database();

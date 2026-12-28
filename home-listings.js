@@ -17,7 +17,7 @@
     function esc(text) {
         const d = document.createElement("div");
         d.textContent = text == null ? "" : String(text);
-        return d.innerHTML;
+        return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function isPublic(l) {
@@ -46,7 +46,7 @@
         wrap.style.cssText = "display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:2.5rem;";
         wrap.innerHTML =
             '<a href="browse.html" class="btn-primary">See all homes</a>' +
-            '<a href="agents-near-me.html" class="btn-primary" style="background:#1e3a5f;">' +
+            '<a href="agents-near-you.html" class="btn-primary" style="background:#1e3a5f;">' +
             '<i class="fa-solid fa-location-dot"></i> Find agents near you</a>';
         section.appendChild(wrap);
     }
@@ -74,17 +74,17 @@
             const verified = {};
 
             return Promise.all(ids.map((id) =>
-                db.ref("users/" + id).once("value")
-                    .then((s) => { const p = s.val(); verified[id] = !!p && p.verified === true; })
+                db.ref("verifiedAgents/" + id).once("value")
+                    .then((s) => { verified[id] = s.val() === true; })
                     .catch(() => { verified[id] = false; })
             )).then(() => {
                 grid.innerHTML = latest.map((l) => {
                     const img = coverOf(l);
                     const tag = verified[l.landlordId]
-                        ? '<span class="verified-tag"><i class="fa-solid fa-circle-check"></i> Verified Agent</span>'
+                        ? '<span class="verified-tag"><i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Verified Agent</span>'
                         : "";
                     return `
-                        <a class="listing-card" href="listing.html?id=${l.id}" style="display:block;">
+                        <a class="listing-card" href="listing.html?id=${encodeURIComponent(l.id)}" style="display:block;">
                             <div class="listing-img-wrap">
                                 ${img ? `<img src="${esc(img)}" alt="${esc(l.title)}" loading="lazy">` : ""}
                             </div>

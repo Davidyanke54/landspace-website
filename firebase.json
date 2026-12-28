@@ -2,14 +2,60 @@
   "hosting": {
     "site": "landspace-app",
     "public": ".",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/.*/**",
+      "README.md",
+      "**/*.log"
+    ],
     "rewrites": [
-      { "source": "/landlorddashboard.html", "destination": "/agentdashboard.html" },
-      { "source": "/Agentdashboard.html", "destination": "/agentdashboard.html" }
+      {
+        "source": "/landlorddashboard.html",
+        "destination": "/agentdashboard.html"
+      },
+      {
+        "source": "/Agentdashboard.html",
+        "destination": "/agentdashboard.html"
+      }
     ],
     "headers": [
-      { "source": "**/*.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-      { "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+      {
+        "source": "**/*.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://apis.google.com https://js.paystack.co https://www.gstatic.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://paystack.com https://res.cloudinary.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://res.cloudinary.com; img-src 'self' blob: data: https://*.googleusercontent.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://api.cloudinary.com https://api.paystack.co wss://*.firebaseio.com wss://*.firebasedatabase.app https://*.firebaseio.com https://*.firebasedatabase.app https://www.google.com/recaptcha/; frame-src https://checkout.paystack.com https://*.firebaseapp.com https://*.firebaseio.com https://*.firebasedatabase.app https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          }
+        ]
+      }
     ]
   }
 }

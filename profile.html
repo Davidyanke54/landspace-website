@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | LandSpace</title>
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/n1p8w6ol/image/upload/w_32,h_32,c_fill/v1785074791/ChatGPT_Image_Jul_26_2026_07_06_09_AM_ez6cvs.png">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .profile-page-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 48px 24px;
+        }
+
+        /* ===== Loading / not found / login states ===== */
+        .state-box {
+            text-align: center;
+            padding: 80px 20px;
+            color: #64748b;
+        }
+
+        .state-box i {
+            font-size: 40px;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .state-box a {
+            display: inline-block;
+            margin-top: 14px;
+            background-color: #2563eb;
+            color: #ffffff;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .state-box.hidden {
+            display: none;
+        }
+
+        /* ===== Profile header ===== */
+        #profileContent {
+            display: none;
+        }
+
+        #profileContent.visible {
+            display: block;
+        }
+
+        .profile-header {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 32px;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .profile-pic-wrap {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 3px solid #e2e8f0;
+        }
+
+        .profile-pic-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-pic-wrap i {
+            font-size: 40px;
+            color: #94a3b8;
+        }
+
+        .profile-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .profile-name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 2px;
+            flex-wrap: wrap;
+        }
+
+        .profile-name-row h1 {
+            font-size: 22px;
+            color: #0f172a;
+        }
+
+        .profile-role-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background-color: #eff6ff;
+            color: #2563eb;
+        }
+
+        .profile-username {
+            font-size: 15px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .profile-bio {
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .profile-stats span strong {
+            color: #0f172a;
+            font-weight: 800;
+            display: block;
+            font-size: 17px;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-follow {
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-follow:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-follow.following {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-edit-own {
+            background: none;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-edit-own:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-block-link {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 10px 8px;
+        }
+
+        .btn-block-link:hover {
+            color: #dc2626;
+        }
+
+        /* ===== Sections under the header ===== */
+        .profile-section {
+            margin-bottom: 40px;
+        }
+
+        .profile-section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 16px;
+        }
+
+        .posts-placeholder {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 60px 20px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .posts-placeholder i {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header style="border-bottom: 1px solid #e2e8f0; padding: 16px 24px;">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <a href="index.html">
+                <img src="https://res.cloudinary.com/n1p8w6ol/image/upload/h_36/v1785074791/ChatGPT_Image_Jul_26_2026_07_06_09_AM_ez6cvs.png" alt="LandSpace" style="height: 36px; vertical-align: middle;">
+            </a>
+            <a href="index.html" style="text-decoration: none; color: #475569; font-weight: 600; font-size: 14px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to home
+            </a>
+        </div>
+    </header>
+
+    <main class="profile-page-container">
+
+        <!-- LOADING STATE -->
+        <div class="state-box" id="loadingState">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <p>Loading profile...</p>
+        </div>
+
+        <!-- LOGIN REQUIRED STATE -->
+        <div class="state-box hidden" id="loginState">
+            <i class="fa-solid fa-lock"></i>
+            <p>Please log in to view profiles.</p>
+            <a href="login.html">Log in</a>
+        </div>
+
+        <!-- NOT FOUND STATE -->
+        <div class="state-box hidden" id="notFoundState">
+            <i class="fa-solid fa-user-slash"></i>
+            <p>We couldn't find a profile with that username.</p>
+        </div>
+
+        <!-- PROFILE CONTENT -->
+        <div id="profileContent">
+            <div class="profile-header">
+                <div class="profile-pic-wrap" id="profilePicWrap">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name-row">
+                        <h1 id="profileFullName">—</h1>
+                        <span class="profile-role-tag" id="profileRoleTag"></span>
+                    </div>
+                    <p class="profile-username" id="profileUsernameDisplay">@—</p>
+                    <p class="profile-bio" id="profileBioDisplay"></p>
+
+                    <div class="profile-stats">
+                        <span><strong id="statFollowers">0</strong>Followers</span>
+                        <span><strong id="statFollowing">0</strong>Following</span>
+                        <span><strong id="statPosts">0</strong>Posts</span>
+                    </div>
+
+                    <div class="profile-actions" id="profileActions">
+                        <!-- JS fills this: Follow/Following + Block, or Edit Profile if it's your own profile -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- LISTINGS (Jumia-style grid, filled by JS) -->
+            <div class="profile-section" id="listingsSection">
+                <div class="profile-section-title">Listings</div>
+                <div class="listing-grid" id="listingsGrid"></div>
+                <div class="listings-empty" id="listingsEmpty" style="display:none;">
+                    <i class="fa-solid fa-house-circle-xmark" style="font-size:32px; display:block; margin-bottom:12px;"></i>
+                    No listings yet.
+                </div>
+                <div class="view-more-wrap" id="viewMoreWrap" style="display:none;">
+                    <button class="btn-view-more" id="viewMoreBtn" type="button">View more</button>
+                </div>
+            </div>
+
+            <div class="profile-section" id="postsSection">
+                <div class="profile-section-title">Posts</div>
+                <div class="posts-placeholder">
+                    <i class="fa-solid fa-photo-film"></i>
+                    Posts will appear here once the social feed is built.
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Firebase SDKs (must load before firebase-config.js) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

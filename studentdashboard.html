@@ -447,14 +447,7 @@
         </div>
 
         <!-- MAP LINK -->
-        <a href="agents-near-you.html" class="map-link-card">
-            <i class="fa-solid fa-location-dot"></i>
-            <div>
-                <strong>Agents near you</strong>
-                <span>See verified agents on a map, with distance from you</span>
-            </div>
-            <i class="fa-solid fa-chevron-right"></i>
-        </a>
+        
 
         <!-- Location Filter Interface -->
         <div class="search-box-container">
@@ -465,7 +458,7 @@
                     <option value="Yaba">Yaba</option>
                     <option value="Bariga">Bariga</option>
                 </select>
-                <button onclick="filterResults()" class="btn-search-dash">
+                <button data-ls="1" class="btn-search-dash">
                     <i class="fa-solid fa-magnifying-glass"></i> Search
                 </button>
             </div>
@@ -481,11 +474,11 @@
     <div class="payment-modal" id="payModal">
         <div class="modal-body">
             <div style="font-size: 40px; color: #2563eb; margin-bottom: 12px;"><i class="fa-solid fa-lock"></i></div>
-            <h3>Unlock Contact Info</h3>
-            <p>Pay a small fee of <strong>₦1,500</strong> via Paystack to unlock the direct, full phone number of this agent.</p>
+            <h3>Get 50 Unlock Credits</h3>
+            <p>Pay <strong>₦1,500</strong> once and get <strong>50 credits</strong>. Each agent contact costs 5 credits, so you can unlock 10 agents.</p>
             <div class="modal-btns">
                 <button id="checkoutBtn" class="btn-pay">Pay ₦1,500</button>
-                <button onclick="closePayModal()" class="btn-close">Cancel</button>
+                <button data-ls="2" class="btn-close">Cancel</button>
             </div>
         </div>
     </div>
@@ -508,18 +501,21 @@
 
             <div class="modal-btns">
                 <button id="submitReviewBtn" class="btn-pay">Submit Review</button>
-                <button onclick="closeReviewModal()" class="btn-close">Cancel</button>
+                <button data-ls="3" class="btn-close">Cancel</button>
             </div>
         </div>
     </div>
 
     <!-- Inline script link to fetch popup SDK from paystack -->
     <script src="https://js.paystack.co/v1/inline.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <script src="js/main.js"></script>
     <script src="js/dashboard.js"></script>
+<script src="js/reviews.js"></script>
+<script src="js/student-events.js"></script>
 </body>
 </html>

@@ -104,8 +104,12 @@ function buildAgent(l) {
   database.ref("publicProfiles/" + agentId).once("value").then(function (s) {
     const u = s.val();
     const name = u && (u.fullName || u.username);
-    box.textContent = name ? name : "Verified agent";
-  }).catch(function () { box.textContent = "Verified agent"; });
+    const label = name || "Agent";
+    box.textContent = label;
+    database.ref("verifiedAgents/" + agentId).once("value").then(function (v) {
+      if (v.val() === true) box.insertAdjacentHTML("beforeend", '<span title="Verified" aria-label="Verified" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:5px;border-radius:50%;background:#16a34a;color:#fff;font-size:11px;font-weight:700;vertical-align:middle;">✓</span>');
+    }).catch(function () {});
+  }).catch(function () { box.textContent = "Agent"; });
 }
 
 function buildContact() {

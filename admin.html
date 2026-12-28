@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin | LandSpace</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, Helvetica, sans-serif; background: #f1f5f9; color: #0f172a; }
+
+        .admin-header {
+            background: #0f172a; color: #fff; padding: 14px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .admin-header h1 { font-size: 18px; }
+        .admin-header a { color: #fff; text-decoration: none; font-size: 14px; background: #dc2626; padding: 8px 14px; border-radius: 6px; }
+
+        .admin-wrap { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .stat-card .num { font-size: 26px; font-weight: 700; }
+        .stat-card .label { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+        .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .admin-tab-btn {
+            background: #fff; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 8px;
+            cursor: pointer; font-size: 14px;
+        }
+        .admin-tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+        .admin-tab-btn .count {
+            background: #dc2626; color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 11px; margin-left: 6px;
+        }
+
+        .admin-panel { display: none; }
+        .admin-panel.active { display: block; }
+
+        .review-card {
+            background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px;
+            display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+        .review-card .thumb { width: 110px; height: 90px; object-fit: cover; border-radius: 8px; background: #e2e8f0; }
+        .review-info { flex: 1; min-width: 200px; }
+        .review-info h4 { margin-bottom: 6px; }
+        .meta-line { font-size: 13px; color: #475569; margin-bottom: 4px; word-break: break-word; }
+        .meta-line.amount { font-weight: 700; color: #0f172a; }
+        .review-actions { display: flex; gap: 8px; }
+        .btn-approve, .btn-reject {
+            border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #fff;
+        }
+        .btn-approve { background: #16a34a; }
+        .btn-reject { background: #dc2626; }
+        .btn-approve:disabled, .btn-reject:disabled { opacity: .5; cursor: not-allowed; }
+        .doc-link { color: #2563eb; font-size: 13px; }
+        .empty-note { color: #64748b; font-size: 14px; padding: 16px; text-align: center; }
+
+        .users-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+        .users-table th, .users-table td { padding: 12px; text-align: left; font-size: 14px; border-bottom: 1px solid #e2e8f0; }
+        .users-table th { background: #f8fafc; }
+        .role-tag { padding: 3px 10px; border-radius: 12px; font-size: 12px; }
+        .role-tag.landlord { background: #dbeafe; color: #1d4ed8; }
+        .role-tag.student { background: #dcfce7; color: #15803d; }
+        .btn-verify-toggle {
+            border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; color: #fff;
+        }
+        .btn-verify-toggle.give { background: #2563eb; }
+        .btn-verify-toggle.remove { background: #64748b; }
+        .btn-verify-toggle:disabled { opacity: .5; cursor: not-allowed; }
+
+        @media (max-width: 600px) {
+            .review-card .thumb { width: 100%; height: 160px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-header">
+        <h1><i class="fa-solid fa-user-shield"></i> LandSpace Admin</h1>
+        <a href="#" id="adminLogoutBtn">Logout</a>
+    </div>
+
+    <div class="admin-wrap">
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="num" id="statPendingListings">0</div><div class="label">Listings to approve</div></div>
+            <div class="stat-card"><div class="num" id="statDeleteRequests">0</div><div class="label">Delete requests</div></div>
+            <div class="stat-card"><div class="num" id="statVerifications">0</div><div class="label">Verifications</div></div>
+            <div class="stat-card"><div class="num" id="statPayments">0</div><div class="label">Payment requests</div></div>
+            <div class="stat-card"><div class="num" id="statUsers">0</div><div class="label">Total users</div></div>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="admin-tab-btn active" data-tab="tabListings">New Listings <span class="count" id="tabCountListings">0</span></button>
+            <button class="admin-tab-btn" data-tab="tabDelete">Delete Requests <span class="count" id="tabCountDelete">0</span></button>
+            <button class="admin-tab-btn" data-tab="tabVerify">Verifications <span class="count" id="tabCountVerify">0</span></button>
+            <button class="admin-tab-btn" data-tab="tabPayments">Payments <span class="count" id="tabCountPayments">0</span></button>
+            <button class="admin-tab-btn" data-tab="tabUsers">All Users</button>
+        </div>
+
+        <div class="admin-panel active" id="tabListings"><div id="listingsList"></div></div>
+        <div class="admin-panel" id="tabDelete"><div id="deleteList"></div></div>
+        <div class="admin-panel" id="tabVerify"><div id="verifyList"></div></div>
+        <div class="admin-panel" id="tabPayments"><div id="paymentList"></div></div>
+        <div class="admin-panel" id="tabUsers">
+            <table class="users-table">
+                <thead><tr><th>Name</th><th>Role</th><th>Verified</th><th>Badge</th></tr></thead>
+                <tbody id="usersTableBody"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

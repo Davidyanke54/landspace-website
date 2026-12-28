@@ -28,7 +28,7 @@ let loaded = false;
 function esc(text) {
     const d = document.createElement("div");
     d.textContent = text == null ? "" : String(text);
-    return d.innerHTML;
+    return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function isPublic(l) {
@@ -81,17 +81,18 @@ db.ref("listings").once("value")
 function loadAgents() {
     const ids = [...new Set(allListings.map((l) => l.landlordId).filter(Boolean))];
     ids.forEach((id) => {
-        const profileP = db.ref("users/" + id).once("value").catch(() => null);
+        const profileP = db.ref("publicProfiles/" + id).once("value").catch(() => null);
+            const badgeP = db.ref("verifiedAgents/" + id).once("value").catch(() => null);
         const reviewsP = db.ref("reviews/" + id).once("value").catch(() => null);
-        Promise.all([profileP, reviewsP]).then(([pSnap, rSnap]) => {
-            const p = pSnap && pSnap.val();
+        Promise.all([profileP, reviewsP, badgeP]).then(([pSnap, rSnap, vSnap]) => {
+            const p = (pSnap && pSnap.val()) || {};
             if (!p) return;
             let total = 0, count = 0;
             if (rSnap) rSnap.forEach((c) => { total += (c.val().rating || 0); count++; });
             agentCache[id] = {
                 name: p.fullName || "Agent",
-                pic: p.profilePicUrl || "",
-                verified: p.verified === true,
+                pic: p.photoUrl || "",
+                verified: !!vSnap && vSnap.val() === true,
                 avg: count ? (total / count).toFixed(1) : null,
                 count: count
             };
@@ -136,7 +137,7 @@ function mediaHtml(l) {
     if (cover.includes("/video/upload/")) {
         return `<video src="${esc(cover)}" muted playsinline preload="metadata" controls></video>`;
     }
-    return `<a href="listing.html?id=${l.id}" aria-label="View ${esc(l.title)}"><img src="${esc(cover)}" alt="${esc(l.title)}" loading="lazy"></a>`;
+    return `<a href="listing.html?id=${encodeURIComponent(l.id)}" aria-label="View ${esc(l.title)}"><img src="${esc(cover)}" alt="${esc(l.title)}" loading="lazy"></a>`;
 }
 
 function badgesHtml(l) {
@@ -152,7 +153,7 @@ function agentHtml(id) {
     const info = agentCache[id];
     if (!info) return `<div class="lord-pic"><i class="fa-solid fa-user"></i></div><div class="lord-name">Agent</div>`;
     const pic = info.pic ? `<img src="${esc(info.pic)}" alt="">` : `<i class="fa-solid fa-user"></i>`;
-    const verified = info.verified ? `<span class="lord-verified"><i class="fa-solid fa-circle-check"></i> Verified</span>` : "";
+    const verified = info.verified ? `<span title="Verified" aria-label="Verified" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:5px;border-radius:50%;background:#16a34a;color:#fff;font-size:11px;font-weight:700;vertical-align:middle;">✓</span>` : "";
     const rating = info.avg
         ? `<div class="lord-rating"><i class="fa-solid fa-star"></i> ${info.avg} (${info.count} review${info.count > 1 ? "s" : ""})</div>`
         : `<div class="lord-rating">No reviews yet</div>`;
@@ -183,7 +184,7 @@ function render() {
             </div>
             <div class="home-body">
                 <div class="home-price">₦${Number(l.price).toLocaleString()} <small>per year</small></div>
-                <a class="home-title" style="display:block;" href="listing.html?id=${l.id}">${esc(l.title)}</a>
+                <a class="home-title" style="display:block;" href="listing.html?id=${encodeURIComponent(l.id)}">${esc(l.title)}</a>
                 <p class="home-desc">${esc(l.description)}</p>
                 <div class="home-lord">${agentHtml(l.landlordId)}</div>
                 <a class="btn-unlock" href="${unlockHref}">${unlockText}</a>

@@ -69,7 +69,7 @@ function loadProfile(uid) {
         }
 
         if (profile.profilePicUrl) {
-            profilePicWrap.innerHTML = `<img src="${profile.profilePicUrl}" alt="Profile picture">`;
+            profilePicWrap.innerHTML = `<img src="${lsEsc(profile.profilePicUrl)}" alt="Profile picture">`;
         }
 
         if (profile.ninNumber && verificationNinInput) {
@@ -78,7 +78,7 @@ function loadProfile(uid) {
 
         // Verified badge is set manually by admin in Firebase console (users/{uid}/verified = true)
         if (profile.verified === true) {
-            verifiedBadgeArea.innerHTML = `<span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>`;
+            verifiedBadgeArea.innerHTML = `<span title="Verified" aria-label="Verified" style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#16a34a;color:#fff;font-size:13px;font-weight:700;">✓</span>`;
         } else {
             verifiedBadgeArea.innerHTML = `<span class="unverified-badge"><i class="fa-solid fa-clock"></i> Not Verified</span>`;
         }
@@ -92,7 +92,7 @@ function renderVerificationStatus(profile) {
     if (!verificationStatusBadge) return;
 
     if (profile.verified === true) {
-        verificationStatusBadge.innerHTML = `<span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>`;
+        verificationStatusBadge.innerHTML = `<span title="Verified" aria-label="Verified" style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#16a34a;color:#fff;font-size:13px;font-weight:700;">✓</span>`;
         submitVerificationBtn.textContent = "Verified";
         submitVerificationBtn.disabled = true;
     } else if (profile.verificationStatus === "pending") {
@@ -300,18 +300,18 @@ function renderLandlordListings(listings) {
         card.className = "apartment-card";
         card.innerHTML = `
             <div class="card-img-holder">
-                <img src="${listing.imageUrl}" alt="${listing.title}">
+                <img src="${lsEsc(listing.imageUrl)}" alt="${lsEsc(listing.title)}">
             </div>
             <div class="card-body">
-                <div class="card-tag">${listing.area}</div>
-                <div class="card-title">${listing.title}</div>
-                <p class="card-text">${listing.description}</p>
+                <div class="card-tag">${lsEsc(listing.area)}</div>
+                <div class="card-title">${lsEsc(listing.title)}</div>
+                <p class="card-text">${lsEsc(listing.description)}</p>
                 <div class="card-footer">
                     <div class="price-tag">
                         <div class="amount">₦${Number(listing.price).toLocaleString()}</div>
                         <div class="label">per year</div>
                     </div>
-                    <button class="btn-delete" data-id="${listing.id}">
+                    <button class="btn-delete" data-id="${lsEsc(listing.id)}">
                         <i class="fa-solid fa-trash"></i> Delete
                     </button>
                 </div>
@@ -347,4 +347,13 @@ if (logoutBtn) {
             window.location.href = "index.html";
         });
     });
+}
+
+function lsEsc(value) {
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
