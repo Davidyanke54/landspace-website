@@ -131,7 +131,6 @@ async function createAccount(options) {
         // Sign out so they log in fresh with their new credentials.
         await firebase.auth().signOut();
 
-        alert('Account created successfully! Please log in to continue.');
         { alert('Account created. Open the link we sent to your email (check spam), then log in.'); firebase.auth().signOut().then(function () { window.location.href = 'login.html'; }); }
     } catch (error) {
         console.error('Signup error:', error);
