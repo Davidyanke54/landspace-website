@@ -172,7 +172,7 @@ async function createAccount(options) {
                 email: email,
                 phone: '+234' + cleanPhone.slice(-10),
                 role: role,
-                createdAt: Date.now()
+                createdAt: Date.now(), termsAcceptedAt: Date.now()
             };
             updates['publicProfiles/' + user.uid] = {
                 fullName: fullName,
