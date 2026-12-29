@@ -59,29 +59,58 @@
     const send = el("button", "Post publicly", field + "background:#0f172a;color:#fff;font-weight:600;");
 
     function load() {
-      ref.once("value").then((snap) => {
-        const all = [];
-        snap.forEach((c) => { all.push(c.val()); });
-        list.textContent = "";
-        if (!all.length) {
-          summary.textContent = "No reviews yet.";
-          return;
-        }
-        const avg = (all.reduce((t, r) => t + (r.rating || 0), 0) / all.length).toFixed(1);
-        const warns = all.filter((r) => r.scam).length;
-        summary.textContent = "★ " + avg + " · reviews: " + all.length + " · scam warnings: " + warns;
-        all.sort((a, b) => b.createdAt - a.createdAt).forEach((r) => {
-          const item = el("div", "", "border-top:1px solid #e2e8f0;padding:10px 0;");
+    const starText = (v) => {
+      const n = Math.max(0, Math.min(5, Math.round(v || 0)));
+      return "★".repeat(n) + "☆".repeat(5 - n);
+    };
+    ref.once("value").then((snap) => {
+      const all = [];
+      snap.forEach((c) => { all.push(c.val()); });
+      list.textContent = "";
+      summary.textContent = "";
+      if (!all.length) { summary.textContent = "No reviews yet."; return; }
+      const avg = all.reduce((t, r) => t + (r.rating || 0), 0) / all.length;
+      const warns = all.filter((r) => r.scam).length;
+      summary.append(
+        el("div", avg.toFixed(1), "font-size:40px;font-weight:700;color:#0f172a;"),
+        el("div", starText(avg), "font-size:20px;color:#f59e0b;"),
+        el("div", "Reviews: " + all.length + (warns ? " · Scam warnings: " + warns : ""))
+      );
+      for (let n = 5; n >= 1; n--) {
+        const count = all.filter((r) => Math.round(r.rating) === n).length;
+        const row = el("div", "", "display:flex;align-items:center;gap:8px;");
+        const track = el("div", "", "flex:1;height:8px;background:#e2e8f0;border-radius:4px;");
+        track.appendChild(el("div", "", "height:8px;border-radius:4px;background:#f59e0b;width:" + (count / all.length * 100) + "%;"));
+        row.append(el("span", String(n)), track, el("span", String(count)));
+        summary.appendChild(row);
+      }
+      all.sort((a, b) => b.createdAt - a.createdAt);
+      list.style.maxHeight = "45vh";
+      list.style.overflowY = "auto";
+      const more = el("button", "Show more reviews", "width:100%;padding:10px;");
+      more.type = "button";
+      let shown = 0;
+      const next = () => {
+        all.slice(shown, shown + 20).forEach((r) => {
+          const item = el("div", "", "border-top:1px solid #e2e8f0;padding:10px 0;color:#0f172a;");
           item.append(
-            el("strong", (r.scam ? "⚠ SCAM WARNING · " : "") + (r.studentName || "A student") + " · " + "★".repeat(r.rating || 0), r.scam ? "color:#b91c1c;" : ""),
-            el("div", r.comment || "")
+            el("strong", r.studentName || "A student"),
+            el("div", starText(r.rating) + "  " + new Date(r.createdAt).toLocaleDateString(), "color:#f59e0b;"),
+            el("div", r.comment || "", "white-space:pre-wrap;overflow-wrap:anywhere;color:#0f172a;")
           );
-          list.appendChild(item);
+          if (r.scam) item.prepend(el("div", "⚠ SCAM WARNING", "color:#b91c1c;font-weight:700;"));
+          list.insertBefore(item, more);
         });
-      }).catch(() => { summary.textContent = "Couldn't load reviews."; });
-    }
+        shown += 20;
+        if (shown >= all.length) more.remove();
+      };
+      list.appendChild(more);
+      more.onclick = next;
+      next();
+    }).catch(() => { summary.textContent = "Couldn't load reviews."; });
+  }
 
-    ref.child(user.uid).once("value").then((s) => {
+  ref.child(user.uid).once("value").then((s) => {
       const mine = s.val();
       if (!mine) return;
       stars.value = mine.rating;
