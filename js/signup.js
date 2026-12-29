@@ -1,3 +1,30 @@
+// Password rules shown under the password box
+var lsSymbol = /[\^$*.\[\]{}()?"!@#%&\/\\,><':;|_~]/;
+document.querySelectorAll('input[placeholder^="At least 6"]').forEach(function (input) {
+  var box = document.createElement('div');
+  box.style.fontSize = '14px';
+  box.style.marginTop = '6px';
+  var rules = [
+    ['At least 6 characters', /.{6,}/],
+    ['An uppercase letter (A-Z)', /[A-Z]/],
+    ['A lowercase letter (a-z)', /[a-z]/],
+    ['A symbol like @ or *', lsSymbol]
+  ];
+  function draw() {
+    box.textContent = '';
+    rules.forEach(function (rule) {
+      var ok = rule[1].test(input.value);
+      var line = document.createElement('div');
+      line.textContent = (ok ? '✓ ' : '• ') + rule[0];
+      line.style.color = ok ? '#15803d' : '#64748b';
+      box.appendChild(line);
+    });
+  }
+  input.insertAdjacentElement('afterend', box);
+  input.addEventListener('input', draw);
+  draw();
+});
+
 // ============================================
 // SIGNUP PAGE — role toggle + Firebase Auth signup
 // After successful signup, users are sent to the LOGIN page
@@ -88,7 +115,7 @@ async function createAccount(options) {
         showError(errorBoxId, 'Passwords do not match.');
         return;
     }
-    const lsError = LS.checkPassword(password) || (LS.checkEmail(email) ? '' : 'Please enter a proper email address.');
+    const lsError = LS.checkPassword(password) || (lsSymbol.test(password) ? '' : 'Add a symbol like @ or * to your password.') || (LS.checkEmail(email) ? '' : 'Please enter a proper email address.');
     if (lsError) {
         showError(errorBoxId, lsError);
         return;
