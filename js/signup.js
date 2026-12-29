@@ -102,6 +102,7 @@ async function createAccount(options) {
 
     try {
         const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
+        try { await userCredential.user.sendEmailVerification(); } catch (e) { console.warn(e); }
         const user = userCredential.user;
 
         try {
@@ -131,7 +132,7 @@ async function createAccount(options) {
         await firebase.auth().signOut();
 
         alert('Account created successfully! Please log in to continue.');
-        window.location.href = 'login.html';
+        { alert('Account created. Open the link we sent to your email (check spam), then log in.'); firebase.auth().signOut().then(function () { window.location.href = 'login.html'; }); }
     } catch (error) {
         console.error('Signup error:', error);
         showError(errorBoxId, getFriendlyAuthError(error));

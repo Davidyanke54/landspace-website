@@ -1,3 +1,15 @@
+async function lsSignIn(email, password) {
+  const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
+  if (!cred.user.emailVerified) {
+    try { await cred.user.sendEmailVerification(); } catch (e) { console.warn(e); }
+    await firebase.auth().signOut();
+    const msg = 'Please verify your email first. Check your inbox and spam, tap the link, then log in again.';
+    alert(msg);
+    throw new Error(msg);
+  }
+  return cred;
+}
+
 // ============================================
 // LOGIN PAGE — role toggle + Firebase Auth login
 // Shows clean, human-friendly error messages instead
@@ -80,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            firebase.auth().signInWithEmailAndPassword(email, password)
+            lsSignIn(email, password)
                 .then(() => {
                     window.location.href = "studentdashboard.html";
                 })
@@ -104,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            firebase.auth().signInWithEmailAndPassword(email, password)
+            lsSignIn(email, password)
                 .then(() => {
                     window.location.href = "agentdashboard.html";
                 })
