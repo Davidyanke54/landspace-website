@@ -357,3 +357,14 @@ function lsEsc(value) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 }
+
+// Only agents may stay on this page
+firebase.auth().onAuthStateChanged(function lsRoleGuard(u) {
+  if (!u) return;
+  firebase.database().ref('users/' + u.uid + '/role').once('value').then(function (snap) {
+    var role = String(snap.val() || '').toLowerCase();
+    if (role !== 'agent' && role !== 'landlord') {
+      window.location.replace('studentdashboard.html');
+    }
+  });
+});
