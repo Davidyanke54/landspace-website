@@ -1,3 +1,21 @@
+// lsResetLimit: 1 per minute, 3 sends, then 3 hours of silence
+(function () {
+  var auth = firebase.auth();
+  var send = auth.sendPasswordResetEmail.bind(auth);
+  var memory = { count: 0, last: 0 };
+  function load() {
+    try { return JSON.parse(localStorage.getItem('lsReset')) || memory; } catch (e) { return memory; }
+  }
+  auth.sendPasswordResetEmail = function (email, settings) {
+    var data = load(), now = Date.now();
+    if (now - data.last >= 3 * 60 * 60 * 1000) data = { count: 0, last: 0 };
+    if (data.count >= 3 || now - data.last < 60 * 1000) return Promise.resolve();
+    memory = { count: data.count + 1, last: now };
+    try { localStorage.setItem('lsReset', JSON.stringify(memory)); } catch (e) {}
+    return send(email, settings);
+  };
+})();
+
 // ============================================
 // FORGOT PASSWORD — sends a real Firebase password reset email
 // Works for both students and landlords, since both use
