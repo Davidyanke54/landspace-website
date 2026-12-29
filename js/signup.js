@@ -1,3 +1,35 @@
+// lsEye: show or hide password
+(function () {
+  var open = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var shut = open.replace('</svg>', '<path d="M3 3l18 18"/></svg>');
+  function addEyes() {
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+      var wrap = document.createElement('div');
+      wrap.style.position = 'relative';
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      input.style.width = '100%';
+      input.style.boxSizing = 'border-box';
+      input.style.paddingRight = '48px';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.innerHTML = open;
+      btn.setAttribute('aria-label', 'Show password');
+      var look = { position: 'absolute', top: '0', bottom: '0', right: '6px', width: '40px', border: '0', background: 'transparent', color: '#64748b', padding: '0', margin: '0', cursor: 'pointer' };
+      for (var key in look) btn.style[key] = look[key];
+      btn.addEventListener('click', function () {
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? shut : open;
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      });
+      wrap.appendChild(btn);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addEyes);
+  else setTimeout(addEyes, 0);
+})();
+
 // Password rules shown under the password box
 var lsSymbol = /[\^$*.\[\]{}()?"!@#%&\/\\,><':;|_~]/;
 document.querySelectorAll('input[placeholder^="At least 6"]').forEach(function (input) {
