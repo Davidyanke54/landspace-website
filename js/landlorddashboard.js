@@ -332,7 +332,7 @@ function renderLandlordListings(listings) {
                         loadLandlordListings(currentUserId);
                     })
                     .catch((error) => {
-                        alert("Could not delete listing: " + error.message);
+                        alert("Could not delete the listing. Please try again.");
                     });
             }
         });

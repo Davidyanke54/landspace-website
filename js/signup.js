@@ -170,7 +170,7 @@ async function createAccount(options) {
             updates['users/' + user.uid] = {
                 fullName: fullName,
                 email: email,
-                phone: cleanPhone,
+                phone: '+234' + cleanPhone.slice(-10),
                 role: role,
                 createdAt: Date.now()
             };

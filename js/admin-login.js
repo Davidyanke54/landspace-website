@@ -17,6 +17,6 @@ document.getElementById("googleBtn").addEventListener("click", () => {
       return firebase.auth().signOut();
     })
     .catch((err) => {
-      msg.textContent = "Sign-in failed: " + (err.code || err.message);
+      msg.textContent = "Sign-in failed. Please try again.";
     });
 });

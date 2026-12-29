@@ -103,7 +103,7 @@
           createdAt: Date.now()
         }))
         .then(() => { load(); alert("Posted. Thank you."); })
-        .catch((e) => alert("Could not post: " + e.message))
+        .catch((e) => alert("Could not post your review. Please try again."))
         .finally(() => { send.disabled = false; });
     };
 
