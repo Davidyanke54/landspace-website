@@ -154,7 +154,7 @@ submitBtn.addEventListener("click", async () => {
         await db.ref("listings/" + listingId).set(listing);
 
         await db.ref("listingSecrets/" + listingId).set({
-            phone: phone,
+            landlordPhone: phone,
             address: address,
             landlordId: currentUser.uid
         });

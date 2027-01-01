@@ -152,9 +152,9 @@
                 .then((s) => {
                     const secret = s.val() || {};
                     card.querySelector(".js-address").textContent = secret.address || listing.address || "no address given";
-                    if (secret.landlordPhone) {
+                    if ((secret.landlordPhone || secret.phone)) {
                         const phoneLine = card.querySelector(".js-phone-line");
-                        phoneLine.textContent = "Agent phone: " + secret.landlordPhone;
+                        phoneLine.textContent = "Agent phone: " + (secret.landlordPhone || secret.phone);
                         phoneLine.style.display = "block";
                     }
                 })

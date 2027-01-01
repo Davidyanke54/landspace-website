@@ -33,3 +33,9 @@ section{padding:66px 0}
 footer{padding:30px 0;font-size:.9rem}
 footer a{display:inline-block;margin-right:20px;color:#1446e0;font-weight:600}
 @media(min-width:780px){.hero{grid-template-columns:1.3fr 1fr;align-items:end}.hero>div:first-child{padding-bottom:70px}.rows{grid-template-columns:repeat(3,1fr)}}
+
+.hero-house{display:block;width:100%;max-width:640px;height:auto;margin:24px auto 0;
+-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);
+mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
+@media (max-width:700px){.hero-house{width:100vw;max-width:none;flex:none;
+align-self:flex-start;justify-self:start;margin:12px 0 0 calc(50% - 50vw)}}

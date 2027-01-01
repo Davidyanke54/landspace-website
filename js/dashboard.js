@@ -232,24 +232,20 @@ function applyContactState(listingId) {
 function checkContactState(listingId) {
     const user = firebase.auth().currentUser;
     if (!user) return;
+    const read = (path) => db.ref(path).once("value");
 
-    // 1. Already fully unlocked by an admin?
-    db.ref("unlocks/" + user.uid + "/" + listingId).once("value").then((unlockSnap) => {
-        if (unlockSnap.exists()) {
+    Promise.all([
+        read("unlocks/" + user.uid + "/" + listingId),
+        read("agentUnlocks/" + user.uid + "/" + agentOf(listingId))
+    ]).then(([one, agent]) => {
+        if (one.exists() || agent.exists()) {
             unlockContact(listingId);
             return;
         }
-
-        // 2. Not unlocked yet — is a payment waiting on admin review?
-        return db.ref("unlockRequests/" + user.uid + "/" + listingId).once("value").then((pendingSnap) => {
-            if (pendingSnap.exists()) {
-                renderPendingState(listingId);
-            }
-            // else: leave the default "Unlock Contact" button as-is
+        return read("unlockRequests/" + user.uid + "/" + listingId).then((p) => {
+            if (p.exists()) renderPendingState(listingId);
         });
-    }).catch((error) => {
-        console.error("Could not check contact state:", error);
-    });
+    }).catch((error) => console.error("Could not check contact state:", error));
 }
 
 // ---------- AGENT MINI-PROFILE (used on the card and in the popup) ----------
@@ -524,34 +520,49 @@ if (gallery) {
 // ---------- HANDLE UNLOCK CLICK ----------
 const UNLOCK_COST_CREDITS = 5;
 
+function agentOf(listingId) {
+    return listingsById[listingId] ? listingsById[listingId].landlordId : null;
+}
+
+function revealAgent(agentId) {
+    Object.keys(listingsById)
+        .filter((id) => listingsById[id].landlordId === agentId)
+        .forEach((id) => unlockContact(id));
+}
+
 function handleUnlockClick(listingId) {
     const user = firebase.auth().currentUser;
-    if (!user) return;
-
+    const agentId = agentOf(listingId);
+    if (!user || !agentId) return;
     currentUnlockListingId = listingId;
+    const root = firebase.database().ref();
 
-    firebase.database().ref("users/" + user.uid).once("value").then((snap) => {
-        const p = snap.val() || {};
-        const credits = typeof p.credits === "number" ? p.credits : 0;
-        const valid = credits >= UNLOCK_COST_CREDITS && p.creditsExpiresAt > Date.now();
-
-        if (valid) {
-            if (!confirm("Use 5 credits to unlock this agent's contact? You have " + credits + " credits.")) return;
-            const updates = {};
-            updates["users/" + user.uid + "/credits"] = credits - UNLOCK_COST_CREDITS;
-            updates["users/" + user.uid + "/lastUnlock"] = listingId;
-            updates["unlocks/" + user.uid + "/" + listingId] = true;
-            return firebase.database().ref().update(updates).then(() => {
-                unlockContact(listingId);
-            });
+    root.child("agentUnlocks/" + user.uid + "/" + agentId).once("value").then((done) => {
+        if (done.exists()) {
+            revealAgent(agentId);
+            return;
         }
+        return root.child("users/" + user.uid).once("value").then((snap) => {
+            const p = snap.val() || {};
+            const credits = typeof p.credits === "number" ? p.credits : 0;
 
-        return firebase.database().ref("unlockRequests/" + user.uid).once("value").then((reqSnap) => {
-            if (reqSnap.exists()) {
-                alert("You already have a payment waiting for approval. Please wait for it before paying again.");
-                return;
+            if (credits >= UNLOCK_COST_CREDITS && p.creditsExpiresAt > Date.now()) {
+                if (!confirm("Use 5 credits to unlock this agent? All their houses will open. You have " + credits + " credits.")) return;
+                const updates = {};
+                updates["users/" + user.uid + "/credits"] = credits - UNLOCK_COST_CREDITS;
+                updates["users/" + user.uid + "/lastUnlock"] = listingId;
+                updates["unlocks/" + user.uid + "/" + listingId] = true;
+                updates["agentUnlocks/" + user.uid + "/" + agentId] = listingId;
+                return root.update(updates).then(() => revealAgent(agentId));
             }
-            openPayModal(listingId);
+
+            return root.child("unlockRequests/" + user.uid).once("value").then((reqSnap) => {
+                if (reqSnap.exists()) {
+                    alert("You already have a payment waiting for approval. Please wait for it before paying again.");
+                    return;
+                }
+                openPayModal(listingId);
+            });
         });
     }).catch((error) => {
         console.error("Unlock error:", error);
@@ -581,7 +592,7 @@ function unlockContact(listingId) {
             getContactAreas(listingId).forEach((area) => {
                 area.innerHTML = `
                     <div class="unlocked-box" style="flex-direction: column; align-items: flex-start; gap: 4px;">
-                        <div><i class="fa-solid fa-phone"></i> ${escapeHtml(secrets.landlordPhone)}</div>
+                        <div><i class="fa-solid fa-phone"></i> ${escapeHtml(secrets.landlordPhone || secrets.phone || "No number saved")}</div>
                         <div><i class="fa-solid fa-location-dot"></i> ${escapeHtml(secrets.address)}</div>
                     </div>
                     <button class="btn-leave-review" type="button">

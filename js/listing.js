@@ -119,9 +119,9 @@ function buildContact() {
     if (!d) { box.innerHTML = '<div class="locked">Contact details are not available yet.</div>'; return; }
     let html = "";
     if (d.address) html += '<div class="row"><span>Address</span><span>' + esc(d.address) + '</span></div>';
-    if (d.landlordPhone) {
-      html += '<div class="row"><span>Phone</span><span>' + esc(d.landlordPhone) + '</span></div>';
-      html += '<a class="btn" href="tel:' + esc(d.landlordPhone) + '">Call agent</a>';
+    if ((d.landlordPhone || d.phone)) {
+      html += '<div class="row"><span>Phone</span><span>' + esc((d.landlordPhone || d.phone)) + '</span></div>';
+      html += '<a class="btn" href="tel:' + esc((d.landlordPhone || d.phone)) + '">Call agent</a>';
     }
     box.innerHTML = html || '<div class="locked">Contact details are not available yet.</div>';
   }).catch(function () {
