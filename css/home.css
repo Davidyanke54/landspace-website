@@ -39,3 +39,5 @@ footer a{display:inline-block;margin-right:20px;color:#1446e0;font-weight:600}
 mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
 @media (max-width:700px){.hero-house{width:100vw;max-width:none;flex:none;
 align-self:flex-start;justify-self:start;margin:12px 0 0 calc(50% - 50vw)}}
+
+.areas .wrap{flex-wrap:wrap}
